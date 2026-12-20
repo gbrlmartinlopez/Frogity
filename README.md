@@ -1,45 +1,68 @@
 # Frogity
 
-A calm, ad-free, paywall-free reader for Android that opens almost anything: PDF, EPUB, DOCX, ODT, RTF, Markdown, HTML, TXT, PPTX, XLSX/CSV, images, audio, video and source code.
+**A calm, ad-free, paywall-free reader for Android that opens almost anything.**
 
-**Install:** download [`releases/Frogity-6.3.apk`](releases/Frogity-6.3.apk) on your phone and open it. Allow “Install unknown apps” for your browser or file manager when asked (on Xiaomi/HyperOS you may also have to confirm a security prompt).
+PDF · EPUB · DOCX · ODT · RTF · Markdown · HTML · TXT · PPTX · XLSX/CSV · images · audio · video · source code
 
-## What it does
+🌐 [Project page](https://gbrlmartinlopez-08080808.github.io/Frogity/) · 📄 [Privacy policy](PRIVACY.md)
 
-- **Liquid mode for PDFs.** Reflows fixed pages into one phone-sized column. It handles two-column papers, running headers, footnotes and hyphenation. Display equations, inline fractions, tables and figures are lifted from the page as crisp masks sized in `em`, so maths keeps its exact structure, scales with your font size and follows dark themes.
-- **Listen.** Sentence-by-sentence read-aloud with highlight, speed ruler, voice picker, reading-language detection (the voice follows the book's language), sleep timer and a focus mode. Natural studio voices or Android's native TTS engine.
-- **Look up.** Select a word and tap *Define* to get the definition, its origin (Greek and Latin roots shown as chips) and a Wikipedia card.
-- **Froggy.** The reading companion: free AI Q&A about the open document (opt-in; sends only your question and a few short excerpts to an open service). Remembers the conversation per book, with one-tap things to ask.
-- **Interesting.** A second half of the home screen with something new every day, free and the same for everyone: news from public broadcasters worldwide as swipeable reels (each story names every outlet that reported it), a figure of the day, a fact, a picture, this day in history, and a weekly article that goes with the book you are reading. One shared file is rebuilt a few times a day by `.github/workflows/feed.yml` (`scripts/build-feed.mjs`), so it costs the same for any number of readers.
-- **Save anything.** Files, web links (saved as clean readable pages with images), pasted text and scans; sort and filter the shelf.
-- **Convert.** To PDF, TXT, Markdown, standalone HTML, PNG pages, CSV or JPEG. Photos get on-device OCR to text.
-- **Scan.** Photograph pages to get cleaned images, on-device OCR (Tesseract, bundled) and a searchable PDF.
-- **Reading kit.** Page / liquid views, scrolling or real page-curl turning (one tap to switch), a position bar that is always within reach, pinch zoom, page thumbnails, search, contents, bookmarks, highlights, four reading themes, typography controls.
-- **Reading globe.** A spinning ASCII globe lights one place for every day you read; tap the plant on the library for the bubble.
-- **Fonts.** Twelve bundled typefaces; star four favourites for quick switching.
-- **Open with Frogity.** Registered for “Open with…” and the Share sheet for every file type.
+---
 
-Everything is stored on the device (IndexedDB); files can be opened in place without copying. Only word lookups, saved links and the optional Ask feature use the network.
+## Install
 
-**Publishing:** see [`PUBLISHING.md`](PUBLISHING.md), [`PRIVACY.md`](PRIVACY.md) and [`store/`](store/) (listing text, screenshots, feature graphic).
+1. On your Android phone, download the latest APK from [Releases](https://github.com/gbrlmartinlopez-08080808/Frogity/releases/latest) and open it.
+2. When asked, allow "Install unknown apps" for your browser or file manager. Xiaomi/HyperOS phones may also show a security prompt to confirm.
 
-## Develop
+## Features
+
+### Reading
+- **Liquid mode for PDFs**: reflows fixed pages into a single phone-sized column. It handles two-column papers, running headers, footnotes and hyphenation. Equations, tables and figures are kept as sharp images that scale with your font size and follow dark themes.
+- **Reading kit**: page and liquid views, scrolling or page-curl turning, pinch zoom, thumbnails, search, table of contents, bookmarks, highlights, four themes and typography controls.
+- **Fonts**: twelve bundled typefaces, with four favourites for quick switching.
+
+### Listening and learning
+- **Listen**: read-aloud sentence by sentence with highlighting, speed control, voice choice, automatic language detection, sleep timer and focus mode. Uses natural studio voices or Android's built-in text-to-speech.
+- **Look up**: select a word to see its definition, its origin (Greek and Latin roots) and a Wikipedia summary.
+- **Froggy**: an optional reading companion that answers questions about the open document. It's off by default. When on, it sends only your question and a few short excerpts, and it remembers each book's conversation.
+
+### Library
+- **Save anything**: files, web links (saved as clean, readable pages), pasted text and scans. Sort and filter your shelf.
+- **Scan**: photograph pages to get cleaned images, on-device OCR (Tesseract) and a searchable PDF.
+- **Convert**: export to PDF, TXT, Markdown, HTML, PNG, CSV or JPEG.
+- **Open with Frogity**: available in Android's "Open with…" and Share menus for every supported file type.
+
+### Daily discovery
+- **Interesting**: a daily home-screen page with headlines from public broadcasters (each story lists every outlet that reported it), a figure of the day, a fact, a picture, "this day in history" and a weekly article linked to your current book. A GitHub Actions workflow ([`feed.yml`](.github/workflows/feed.yml)) builds this shared feed a few times a day.
+- **Reading globe**: a spinning ASCII globe that lights up a new place for every day you read.
+
+## Privacy
+
+Everything is stored on the device. Only word lookups, saved web links, the daily feed and the optional Froggy feature use the network. See [PRIVACY.md](PRIVACY.md) for details.
+
+## Development
 
 ```bash
 npm install
-npm run dev               # web app at http://localhost:5173
-npm run build             # production web build in dist/
-npx cap sync android && cd android && ./gradlew assembleRelease   # APK
+npm run dev        # web app at http://localhost:5173
+npm run build      # production web build in dist/
+npm test           # tests (run `npx playwright install chromium` first)
+npx cap sync android && cd android && ./gradlew assembleRelease   # Android APK
 ```
 
-Release signing reads `android/keystore.properties` (git-ignored). Without it, release builds fall back to the debug key. Every push also builds an APK in GitHub Actions (artifact `Frogity-apk`).
+- Release signing reads `android/keystore.properties`, which is git-ignored. Without it, builds use the debug key.
+- Every push builds an APK in GitHub Actions (artifact `Frogity-apk`).
+- Publishing notes are in [PUBLISHING.md](PUBLISHING.md) and store assets are in [`store/`](store/). Performance targets are in [UX_TIMINGS.md](UX_TIMINGS.md).
 
-Stack: Vite + React + TypeScript, Capacitor 8, pdf.js, mammoth, JSZip, marked + KaTeX, SheetJS, jsPDF, tesseract.js.
+**Tech stack:** Vite, React, TypeScript, Capacitor 8, pdf.js, mammoth, JSZip, marked + KaTeX, SheetJS, jsPDF, tesseract.js
 
-## Reliability tools
+## Development notes
 
-App Settings includes password-protected backup/restore, storage protection, cache cleanup, optional sample books and explicit voice downloads. Documents can be pinned and tagged from their menu. Shelf search includes cached text for opened text/Markdown/HTML/notes. Removed documents offer a ten-second in-memory undo window.
+I designed and directed this project. Parts of the code were written with the help of AI coding assistants (Claude), and those commits show "Claude" as a co-author. I reviewed, tested and built all of the code.
 
-The web build includes an offline shell; visit once online and let setup finish before disconnecting. Saved PDF/OCR resources are cached as used. Native Android bundles its own app shell. Games include a gentler practice mode (no reward), pause/resume, local results, and Sling keyboard controls.
+## License
 
-Run `npm run build` and `npm test`. Browser tests require `npx playwright install chromium` (or set CHROMIUM_PATH to a system Chromium executable). Android publishable builds require a configured release key; CI produces a clearly named debug test APK otherwise.
+Released under the [MIT License](LICENSE).
+
+## Author
+
+**Gabriel** · [@gbrlmartinlopez-08080808](https://github.com/gbrlmartinlopez-08080808)
