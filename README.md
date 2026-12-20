@@ -4,13 +4,13 @@
 
 PDF · EPUB · DOCX · ODT · RTF · Markdown · HTML · TXT · PPTX · XLSX/CSV · images · audio · video · source code
 
-🌐 [Project page](https://gbrlmartinlopez-08080808.github.io/Frogity/) · 📄 [Privacy policy](PRIVACY.md)
+🌐 [Project page](https://gbrlmartinlopez.github.io/Frogity/) · 📄 [Privacy policy](PRIVACY.md)
 
 ---
 
 ## Install
 
-1. On your Android phone, download the latest APK from [Releases](https://github.com/gbrlmartinlopez-08080808/Frogity/releases/latest) and open it.
+1. On your Android phone, download the latest APK from [Releases](https://github.com/gbrlmartinlopez/Frogity/releases/latest) and open it.
 2. When asked, allow "Install unknown apps" for your browser or file manager. Xiaomi/HyperOS phones may also show a security prompt to confirm.
 
 ## Features
@@ -65,4 +65,4 @@ Released under the [MIT License](LICENSE).
 
 ## Author
 
-**Gabriel** · [@gbrlmartinlopez-08080808](https://github.com/gbrlmartinlopez-08080808)
+**Gabriel** · [@gbrlmartinlopez](https://github.com/gbrlmartinlopez)
