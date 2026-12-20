@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const curated = JSON.parse(readFileSync('scripts/world-curated.json', 'utf8'));
-const UA = 'FrogityFeedBuilder/1.0 (open-source reader app; https://github.com/gbrlmartinlopez-08080808/financely)';
+const UA = 'FrogityFeedBuilder/1.0 (open-source reader app; https://github.com/gbrlmartinlopez/financely)';
 const day = 864e5;
 const from = new Date(Date.now() - 60 * day).toISOString().slice(0, 10);
 const to = new Date(Date.now() + 26 * 30 * day).toISOString().slice(0, 10);
