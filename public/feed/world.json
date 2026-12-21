@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2026-12-20T23:45:30.543Z",
+ "built": "2026-12-21T05:56:27.519Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -2227,22 +2227,6 @@
   },
   {
    "k": "election",
-   "t": "Tyrolean state election",
-   "w": "Austria",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "at"
-   ],
-   "icon": {
-    "cc": "at"
-   },
-   "level": "regional",
-   "wiki": "2027 Tyrolean state election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Kenyan presidential election",
    "w": "Kenya",
    "a": "2027-01-01",
@@ -2303,6 +2287,22 @@
    },
    "level": "national",
    "wiki": "Slovak parliamentary election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Tyrolean state election",
+   "w": "Austria",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "at"
+   ],
+   "icon": {
+    "cc": "at"
+   },
+   "level": "regional",
+   "wiki": "2027 Tyrolean state election",
    "auto": true
   },
   {
@@ -3438,6 +3438,22 @@
   },
   {
    "k": "election",
+   "t": "Pakistani general election",
+   "w": "Pakistan",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "pk"
+   ],
+   "icon": {
+    "cc": "pk"
+   },
+   "level": "national",
+   "wiki": "Pakistani general election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Thuringian state election",
    "w": "Germany",
    "a": "2029-01-01",
@@ -3450,6 +3466,22 @@
    },
    "level": "regional",
    "wiki": "2029 Thuringian state election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Brandenburg state election",
+   "w": "Germany",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "de"
+   ],
+   "icon": {
+    "cc": "de"
+   },
+   "level": "regional",
+   "wiki": "2029 Brandenburg state election",
    "auto": true
   },
   {
@@ -3502,22 +3534,6 @@
   },
   {
    "k": "election",
-   "t": "Pakistani general election",
-   "w": "Pakistan",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "pk"
-   ],
-   "icon": {
-    "cc": "pk"
-   },
-   "level": "national",
-   "wiki": "Pakistani general election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Saxony state election",
    "w": "Germany",
    "a": "2029-01-01",
@@ -3530,22 +3546,6 @@
    },
    "level": "regional",
    "wiki": "2029 Saxony state election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Brandenburg state election",
-   "w": "Germany",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "de"
-   ],
-   "icon": {
-    "cc": "de"
-   },
-   "level": "regional",
-   "wiki": "2029 Brandenburg state election",
    "auto": true
   },
   {
