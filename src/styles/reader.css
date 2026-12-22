@@ -789,6 +789,10 @@
   --rotate: 0deg;
   transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
 }
+/* a word brought to its exact width inside its line (textFit.ts) */
+.textLayer span > i {
+  font-style: inherit;
+}
 .textLayer .markedContent {
   display: contents;
 }

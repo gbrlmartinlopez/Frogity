@@ -36,6 +36,9 @@ const DIALOGUE = /^[\s]*["“«‘'—–-]/;
 /** languages whose voice was already asked about since the app opened (a "decide later" is not asked again at once) */
 const askedLangs = new Set<string>();
 
+/** the size, in characters, of the first pieces of speech: short, so the voice starts soon */
+const FIRST = [60, 110, 170];
+
 export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = 'Frogity', coverId, barSlot }: Props) {
   const settings = useStore((s) => s.settings);
   const [idx, setIdx] = useState(0);
@@ -54,7 +57,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
   const [langAuto, setLangAuto] = useState(true);
   /**
    * The natural voice could not be used this time (it would not start, it fell behind, it stopped): the phone's voice reads in
-   * its place until the book is opened again, when the natural voice is tried afresh. Never switched back and forth mid-listen.
+   * its place until the natural one is ready again (see `comeBack`).
    */
   const fellBack = useRef<string | null>(null);
   const [fell, setFell] = useState<string | null>(null);
@@ -62,6 +65,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
   const storedRef = useRef<string[]>([]);
   storedRef.current = stored;
   const player = useRef<NeuralPlayer | null>(null);
+  const primed = useRef<{ at: number; rate: number } | null>(null); // where speech has been prepared from
   const neuralRetry = useRef(0); // a failed piece is made again once, with the engine started afresh
   const bestRef = useRef<string | undefined>(undefined);
   const sleepAt = useRef(0);
@@ -138,13 +142,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
     } else if (media.current) mediaUpdate({ title, subtitle, playing });
   }, [playing, Math.floor(idx / 8)]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the natural voice for this book's language is loaded as soon as listening opens (if the book did not already load it)
   const prefNow = settings.voiceByLang?.[langTag.slice(0, 2)];
-  useEffect(() => {
-    if (!isNeural(prefNow) || !neuralSupported() || fellBack.current || !stored.includes(neuralId(prefNow))) return;
-    const t = setTimeout(() => sharedEngine.init(neuralId(prefNow)).catch(() => {}), 300);
-    return () => clearTimeout(t);
-  }, [prefNow, stored]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the first book in a language with natural voices: which voice should read books in it?
   useEffect(() => {
@@ -234,14 +232,49 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
     if (mine) return NEURAL_PREFIX + mine.id;
     return phoneBest;
   };
+  /** set when the natural voice is ready again while the phone's voice reads: it takes over where the current words end */
+  const swap = useRef(false);
+  /** the voice is loading, or catching up: silence that is expected (the supervisor below leaves it alone) */
+  const waiting = useRef(false);
+  const comebacks = useRef(0);
   /**
-   * The natural voice cannot read this time: the phone's voice takes over until the book is opened again, and a small notice
-   * says so, with a way to see what helps.
+   * The phone's voice only stands in. Meanwhile the natural one is made ready in the background (its download finishes, a slow
+   * load completes, a stopped engine is started afresh) and reads on from the next words. Only a phone that is truly too slow
+   * for it stays with its own voice.
+   */
+  const comeBack = (why: string) => {
+    const sel = resolveVoice();
+    if (!isNeural(sel) || why === 'slow' || ++comebacks.current > 4) return;
+    const vid = neuralId(sel);
+    const ready = async () => {
+      if (why === 'stopped') await new Promise((r) => setTimeout(r, 8000));
+      if (why === 'download')
+        while (alive.current && !storedRef.current.includes(vid)) {
+          await new Promise((r) => setTimeout(r, 1500));
+          if (!storedRef.current.includes(vid)) storedRef.current = await neuralStored();
+        }
+      if (!alive.current) return;
+      await sharedEngine.init(vid);
+      if (!alive.current || fellBack.current !== why || resolveVoice() !== sel) return;
+      fellBack.current = null;
+      setFell(null);
+      swap.current = playingRef.current;
+    };
+    ready().catch((e) => console.warn('the natural voice is not back', e));
+  };
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => void (alive.current = false);
+  }, []);
+  /**
+   * The natural voice cannot read right now: the phone's voice stands in, and a small notice says so, with a way to see what helps.
    */
   const fallBack = (why: 'start' | 'download' | 'slow' | 'stopped') => {
     if (fellBack.current) return;
     fellBack.current = why;
     setFell(why);
+    comeBack(why);
     const label = NEURAL_VOICES.find((v) => NEURAL_PREFIX + v.id === resolveVoice())?.label ?? tr('The natural voice');
     const msg =
       why === 'download'
@@ -319,15 +352,17 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
       const label = NEURAL_VOICES.find((v) => v.id === vid)?.label ?? '';
       setNote(`${tr('preparing')} ${label}…`);
       setBusy(true);
+      waiting.current = true;
       const out = await Promise.race([
         eng.init(vid).then(
           () => 'ready' as const,
           (e) => (console.warn('natural voice failed to load', e), 'failed' as const),
         ),
-        new Promise<'late'>((res) => setTimeout(() => res('late'), 25_000)),
+        new Promise<'late'>((res) => setTimeout(() => res('late'), 40_000)),
       ]);
       setNote('');
       if (my !== token.current) return;
+      waiting.current = false;
       if (out === 'ready') return runNeural(from, my, sel, n, offset);
       fallBack('start');
       return void runSystem(from, my, n, offset, undefined);
@@ -336,7 +371,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
     const rate = opts.current.ttsRate;
     const say = Math.min(rate, 2);
     const tempo = rate > 2 ? rate / 2 : 1; // beyond 2× the voice itself stops getting faster: speed up playback a little
-    const pl = (player.current = new NeuralPlayer(tempo, 0.25));
+    const pl = (player.current = new NeuralPlayer(tempo, eng.rtf > 0.95 ? 7 : eng.rtf > 0.65 ? 2.5 : 0.25));
     setBusy(true);
 
     // the pipeline: pieces being made (in order), what has been placed, how fast this phone is
@@ -350,6 +385,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
     let shown = -1;
     let holding = false;
     let holdSince = 0;
+    let reserve = 4;
     const dry: number[] = []; // when it ran dry, over the last minute and a half
     let gaveUp = false;
     const CPS = 14; // characters per second of speech at 1×
@@ -392,13 +428,19 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
       if (!holding && pl.started() && !finished && pl.ahead() < 0.12 && (jobs.length || at < n)) {
         dry.push(now);
         while (dry.length && now - dry[0] > 90_000) dry.shift();
-        if (dry.length >= 6) return endWatch(), giveUp();
+        // it runs dry again and again although each wait was longer than the last, and speech really takes longer to make than to
+        // hear: this phone cannot keep up. A phone that merely was busy for a while is waited for.
+        if (dry.length >= 6 && rtf > 1.15) return endWatch(), giveUp();
         holding = true;
+        waiting.current = true;
+        // each time more is gathered before going on, so there is one short pause now instead of many later
+        reserve = Math.min(24, 4 + (dry.length - 1) * 5);
         holdSince = now;
         pl.hold();
         setNote('catching up…');
-      } else if (holding && (pl.ahead() >= 4 || now - holdSince > 9000 || (finished && jobs.length === 0))) {
+      } else if (holding && (pl.ahead() >= reserve || (now - holdSince > 9000 + reserve * 600 && pl.ahead() > 0.5) || (finished && jobs.length === 0))) {
         holding = false;
+        waiting.current = false;
         pl.unhold();
         setNote('');
       }
@@ -421,13 +463,13 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
 
     // how many characters may the next piece have, so it is ready before the speech ahead of it has been heard?
     const size = () => {
-      if (made === 0) return 60; // the first piece: one sentence, so the voice starts soon
+      if (made < FIRST.length) return FIRST[made]; // the first pieces are always cut the same way, so they can be made in advance (`prime`)
       const ahead = pl.buffered() + jobs.reduce((x, j) => x + j.ch.text.length / (CPS * say), 0);
       const budget = Math.round(((ahead * CPS * say) / rtf) * 0.55);
       // a piece cannot be interrupted once the phone has started making it, so none is longer than about four seconds of
       // work: a skip, a tapped word or a new speed is answered in that time at worst, however slow the phone
       const cap = Math.max(160, Math.min(360, Math.round((4 / rtf) * CPS * say)));
-      return Math.max(made < 3 ? 80 : 160, Math.min(made < 3 ? 80 * 2 ** made : cap, budget));
+      return Math.max(160, Math.min(cap, budget));
     };
     /**
      * The next piece: whole sentences, always. A voice given half a sentence ends it as if it were the end (its tone falls,
@@ -487,7 +529,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
         if (my !== token.current) return;
         console.warn('studio voice failed', e);
         // once: the engine is started afresh and the same piece is made again (a hiccup is not a reason to change voice)
-        if (neuralRetry.current < 1) {
+        if (neuralRetry.current < 2) {
           neuralRetry.current++;
           try {
             eng.dispose();
@@ -547,6 +589,15 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
     };
     while (at < n || hold.pre) {
       if (my !== token.current) return { at, done: true };
+      // the natural voice is ready: it reads on from here
+      if (swap.current && !hold.pre) {
+        swap.current = false;
+        const v = resolveVoice();
+        if (isNeural(v) && sharedEngine.isReady(neuralId(v))) {
+          await runNeural(at, my, v, n, off);
+          return { at, done: true };
+        }
+      }
       // the piece was handed to the engine while the last one was still playing (so there is no gap between them)?
       const queued = hold.pre;
       hold.pre = null;
@@ -572,7 +623,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
       if (my !== token.current) return { at, done: true };
       // the next piece goes to the engine now, behind this one
       const queueNext = () => {
-        if (hold.pre || at >= n || my !== token.current) return;
+        if (hold.pre || swap.current || at >= n || my !== token.current) return;
         const nx = take(320);
         if (!nx) return;
         hold.pre = { ...nx, q: queueSpeak(nx.ch.text, so, true) };
@@ -687,7 +738,11 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
       player.current?.stop();
       player.current = null;
       stopSpeaking();
-      sharedEngine.cancel();
+      // (what was prepared for this very place is kept; anything else still being made is dropped)
+      if (!(primed.current && primed.current.at === from && !offset && primed.current.rate === opts.current.ttsRate)) sharedEngine.cancel();
+      primed.current = null;
+      swap.current = false;
+      waiting.current = false;
       const my = ++token.current;
       resumeRef.current = null;
       setPlaying(true);
@@ -730,11 +785,39 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
     player.current?.stop();
     player.current = null;
     sharedEngine.cancel();
+    primed.current = null;
+    swap.current = false;
+    waiting.current = false;
     setNote('');
     setBusy(false);
     setPlaying(false);
     onPlaying(false);
   }, [onPlaying]);
+
+  // Before Listen is pressed (and while paused) the first sentences from this place are already made, so the natural voice starts
+  // at once. A few seconds of work, then nothing until the place changes.
+  useEffect(() => {
+    if (playing || !root || !total) return;
+    const t = setTimeout(async () => {
+      const v = resolveVoice();
+      if (!isNeural(v) || fellBack.current || !storedRef.current.includes(neuralId(v))) return;
+      await sharedEngine.init(neuralId(v)).catch(() => {});
+      if (!alive.current || playingRef.current || idxRef.current !== idx || !sharedEngine.isReady(neuralId(v))) return;
+      const rate = opts.current.ttsRate;
+      if (primed.current) sharedEngine.cancel(); // prepared for another place or speed: no longer wanted
+      primed.current = { at: idx, rate };
+      let at = idx;
+      let off = 0;
+      for (const target of FIRST) {
+        const ch = splitLong(buildChunk(at, total, off, target), at, off, 420);
+        if (!ch) break;
+        off = ch.off ?? 0;
+        at = ch.next;
+        sharedEngine.say(ch.text, Math.min(rate, 2)).catch(() => {});
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [playing, idx, total, root, stored, voices, settings.ttsRate, prefNow, langTag]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // where the voice is playing (as a music app shows it): headphones by name, or the phone's speaker. Headphones taken off
   // mid-sentence pause the reading, so a book never carries on out loud in a quiet room.
@@ -778,6 +861,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
         beat.current.at = now;
         return;
       }
+      if (waiting.current) return void (beat.current.at = now); // loading or catching up: not stuck
       if (skipTimer.current) return; // the reader is skipping about: it starts again by itself
       const len = root ? sentenceRaw(root, idxRef.current).length : 160;
       const allowed = Math.max(16_000, (len / (10 * Math.max(0.5, opts.current.ttsRate))) * 1600 + 10_000);
@@ -1072,7 +1156,7 @@ export function ListenBar({ root, scroller, startAt, onPlaying, docId, title = '
             <li>{tr('Close apps you are not using if the phone is short of memory.')}</li>
             <li>{tr('Standard voices are lighter than HD ones and start faster on older phones.')}</li>
           </ul>
-          <p className="mono muted" style={{ fontSize: 11.5 }}>{tr('The next time you open the book, the natural voice is tried again.')}</p>
+          <p className="mono muted" style={{ fontSize: 11.5 }}>{tr('Frogity keeps trying: the natural voice takes over by itself as soon as it is ready.')}</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {isNative && (
               <button className="pill" onClick={() => (setHowSheet(false), askWorkFree())}>

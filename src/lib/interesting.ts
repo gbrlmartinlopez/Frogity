@@ -181,6 +181,8 @@ const valid = (d: unknown): d is Daily => !!d && typeof d === 'object' && Array.
 
 export type Loaded = { data: Daily; fresh: boolean; offline: boolean };
 
+/** The newest feed there is, straight from the network. */
+export const refreshDaily = () => fetchDaily();
 /** The first of the shared addresses to answer (all asked at once), saved on the phone. */
 async function fetchDaily(): Promise<Daily> {
   const data = await Promise.any(

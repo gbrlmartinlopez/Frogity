@@ -8,7 +8,7 @@ import { Icon } from '../ui/Icon';
 import { FlapCount } from '../ui/Flap';
 import { Pixel, Sheet, toast } from '../ui/kit';
 import { Ring } from './Library';
-import { cheer, displayName } from '../lib/cheer';
+import { cheer, displayName, say } from '../lib/cheer';
 import { harvestRecent, type Harvest } from '../lib/harvest';
 import { pickQuote, quoteArt } from '../lib/quotes';
 import { onBack, tap } from '../lib/native';
@@ -96,7 +96,7 @@ function DayChart({ date, ms, hours, ice, heard = 0 }: { date: Date; ms: number;
       <div className="daychart-head">
         <b className="mono">{date.toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' })}</b>
         <span className="mono">
-          {ms >= 1000 ? fmtMs(ms) : ice ? '~ freeze day' : 'rest day'}
+          {ms >= 1000 ? fmtMs(ms) : ice ? `~ ${tr('freeze day')}` : tr('rest day')}
           {heard >= 60_000 && ms >= 1000 && (
             <span className="daychart-heard">
               <Icon name="ear" size={11} stroke={2.2} />
@@ -122,7 +122,7 @@ function DayChart({ date, ms, hours, ice, heard = 0 }: { date: Date; ms: number;
           <p className="mono daychart-note">{tr("mostly around ")}{hr(peak)}{tr(" · ")}{Math.round(hours[peak] / 60000)}{tr(" min")}</p>
         </>
       ) : (
-        <p className="mono daychart-note">{ms >= 1000 ? 'no hour-by-hour detail was kept for this day.' : ice ? 'a freeze day kept your streak going.' : 'nothing read — the shelf waited.'}</p>
+        <p className="mono daychart-note">{tr(ms >= 1000 ? 'no hour-by-hour detail was kept for this day.' : ice ? 'a freeze day kept your streak going.' : 'nothing read — the shelf waited.')}</p>
       )}
     </div>
   );
@@ -412,13 +412,13 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
           )}
           <div className="bubble-cap">
             <b className="mono">
-              {lights.length}{tr(" light")}{lights.length === 1 ? '' : 's'}{tr(" on your map")}</b>
+              {say(lights.length === 1 ? '{n} light on your map' : '{n} lights on your map', { n: lights.length })}</b>
             <span>{lights.length ? 'One for every day you reached your goal.' : 'Reach your daily goal to light the first place.'}</span>
-            <span className="muted">{info.today >= goal ? 'Today’s light is blinking — it joins the map at midnight.' : `${Math.max(1, Math.ceil((goal - info.today) / 60000))} min to today’s light.`}</span>
+            <span className="muted">{info.today >= goal ? 'Today’s light is blinking — it joins the map at midnight.' : say('{n} min to today’s light.', { n: Math.max(1, Math.ceil((goal - info.today) / 60000)) })}</span>
           </div>
           <div className="bubble-line mono">
             <span>
-              <b>{info.current}</b>{tr(" day streak")}</span>
+              <b>{info.current}</b> {tr(info.current === 1 ? 'day in a row' : 'days in a row')}</span>
             <span>
               <b>{Math.round(info.today / 60000)}</b>{tr("/")}{settings.dailyGoal}{tr(" min today")}</span>
             <span>
@@ -435,7 +435,7 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
               <div className="cal">
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
                   <span className="mono" style={{ fontSize: 12 }}>
-                    {info.activeDays}{tr(" reading days")}</span>
+                    {say(info.activeDays === 1 ? '{n} reading day' : '{n} reading days', { n: info.activeDays })}</span>
                   <span className="mono muted" style={{ fontSize: 11 }}>{tr("18 weeks")}</span>
                 </div>
                 <div className="cal-grid" role="grid" aria-label={tr("Reading days")}>
@@ -485,7 +485,7 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
                   <div className="k">{tr("books read")}</div>
                   <div className="v">
                     <FlapCount id="stats" value={readCount} label="Books finished" />
-                    <small>{docs.length ? `${finished} of ${docs.length} on the shelf` : tr("finished so far")}</small>
+                    <small>{docs.length ? `${finished} ${tr('of')} ${docs.length} ${tr('on the shelf')}` : tr("finished so far")}</small>
                   </div>
                 </div>
                 <div className="tile">
@@ -509,8 +509,8 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
                 <div className="tile freeze" data-ready={fz.available > 0 || undefined}>
                   <div className="k">{tr("freeze day")}</div>
                   <div className="v mono">
-                    {fz.available > 0 ? 'ready' : 'used'}
-                    <small>{fz.bonus > 0 ? `+${fz.bonus} won` : fz.weekly ? 'back every 15 days' : `back in ${fz.back} day${fz.back === 1 ? '' : 's'}`}{frozen.used.length ? ` · ${frozen.used.length} spent` : ''}</small>
+                    {fz.available > 0 ? tr('ready') : tr('used')}
+                    <small>{fz.bonus > 0 ? `+${fz.bonus} ${tr('won')}` : fz.weekly ? tr('back every 15 days') : `${tr('back in')} ${fz.back} ${tr(fz.back === 1 ? 'day' : 'days')}`}{frozen.used.length ? ` · ${frozen.used.length} ${tr('spent')}` : ''}</small>
                   </div>
                   <div className="tile-blocks">
                     <Blocks n={Math.min(4, fz.blocks)} />

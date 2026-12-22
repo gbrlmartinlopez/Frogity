@@ -154,15 +154,26 @@ export async function removePack(id: string) {
 // ---------------------------------------------------------------- lookups
 const fold = (w: string) => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const shardCache = new Map<string, Record<string, unknown> | null>();
+let shardGen = 0;
 async function shardFor(id: string, word: string) {
   const key = `${id}:${fold(word).slice(0, 2) || '_'}`;
   if (shardCache.has(key)) return shardCache.get(key)!;
-  const s = (await getShard<Record<string, unknown>>(key).catch(() => undefined)) ?? null;
+  const gen = shardGen;
+  // a read that failed is tried once more, and never remembered as "there is no such word"
+  const read = () => getShard<Record<string, unknown>>(key);
+  let s: Record<string, unknown> | null;
+  try {
+    s = (await read().catch(read)) ?? null;
+  } catch {
+    return null;
+  }
+  // (nor is one that began before a dictionary was installed or removed)
+  if (gen !== shardGen) return s;
   if (shardCache.size > 40) shardCache.clear();
   shardCache.set(key, s);
   return s;
 }
-onDictChange(() => shardCache.clear());
+onDictChange(() => (shardGen++, shardCache.clear()));
 
 /** The word as written, then in lower case, then capitalised (German nouns), then the spellings `variants` suggests. */
 async function find<T>(id: string, forms: string[]): Promise<{ word: string; v: T } | null> {
@@ -191,7 +202,53 @@ export async function offlineTranslate(forms: string[], from: string, to: string
   const id = `${from}_${to}`;
   if (from === to || !(await hasPack(id))) return null;
   const hit = await find<string[]>(id, forms);
-  return hit ? { word: hit.word, words: hit.v } : null;
+  if (!hit) return null;
+  const words = await everyday(hit.word, hit.v, from, to);
+  return words.length ? { word: hit.word, words } : null;
+}
+
+// ---------------------------------------------------------------- which translations are worth showing
+// The tables list every translation anyone recorded, in no useful order: "run" came with correr, but also apeonar and candidatizarse.
+// A list of each language's most used words (public/freq, in order of use) puts the everyday ones first and leaves the rare ones out.
+const freqP = new Map<string, Promise<Map<string, number> | null>>();
+function freq(lang: string) {
+  let p = freqP.get(lang);
+  if (!p) {
+    p = fetch(new URL(`./freq/${lang}.txt`, document.baseURI).href)
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((t) => (t.length > 1000 && !t.startsWith('<') ? new Map(t.split('\n').map((w, i) => [w.trim(), i] as const)) : null))
+      .catch(() => null);
+    freqP.set(lang, p);
+    void p.then((m) => m ?? freqP.delete(lang));
+  }
+  return p;
+}
+const RARE = 48_000;
+/** The few translations a reader can trust, best first; none at all when the table only has doubtful ones. */
+async function everyday(word: string, list: string[], from: string, to: string): Promise<string[]> {
+  const f = await freq(to);
+  const plain = list.filter((x) => !/[()[\]/]/.test(x));
+  if (!f) return plain.filter((x) => !x.includes(' ')).slice(0, 3);
+  const back = await hasPack(`${to}_${from}`);
+  const scored: { x: string; s: number; known: boolean }[] = [];
+  for (let i = 0; i < plain.length; i++) {
+    const x = plain[i];
+    if (x.includes(' ') && i > 0) continue; // a phrase only when it is the first thing the table says
+    const k = Math.max(...x.toLowerCase().split(' ').map((w) => f.get(w) ?? RARE));
+    let agrees = 0; // does the other language's table say the same, the other way round?
+    if (back) {
+      const r = (await find<string[]>(`${to}_${from}`, [x]))?.v.indexOf(word) ?? -1;
+      if (r < 0 && i > 1) continue;
+      agrees = r < 0 ? 0 : 0.7 / (1 + r);
+    }
+    scored.push({ x, known: k < RARE, s: 0.9 / (1 + 0.35 * i) + agrees + 1.8 * Math.max(0, 1 - Math.log(1 + k) / Math.log(RARE)) });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  const top = scored[0]?.s ?? 0;
+  const good = scored.filter((x) => x.known && x.s > top * 0.55);
+  // a word whose translation is itself uncommon (a plant, a tool): the first one, when both tables agree on it
+  if (!good.length) return scored.filter((x) => !x.x.includes(' ') && x.s > 1.3).slice(0, 1).map((x) => x.x);
+  return good.slice(0, 4).map((x) => x.x);
 }
 
 // ---------------------------------------------------------------- which packs a reader needs

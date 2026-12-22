@@ -61,7 +61,7 @@ function WordPeek({ text, lang }: { text: string; lang?: string }) {
       }
       return null;
     })().then((d) => live && setDef(d));
-    wiki(w)
+    wiki(w, false, lang ?? 'en')
       .then((card) => {
         if (!live) return;
         // only a picture of this very thing (not of a namesake article)

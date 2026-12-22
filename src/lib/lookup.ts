@@ -5,7 +5,7 @@
 import * as db from './db';
 import { tr } from './i18n';
 import { wikiHtmlToRich } from './mathtext';
-import { offlineDefine, offlineTranslate, type DictEntry } from './dicts';
+import { hasPack, offlineDefine, offlineTranslate, type DictEntry } from './dicts';
 
 const HDRS = { 'Api-User-Agent': 'Frogity/1.1 (personal reading app)' };
 
@@ -138,8 +138,8 @@ async function fromWiktionary(w: string, lang = 'en'): Promise<Definition | null
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`wiktionary ${r.status}`);
   const j = (await r.json()) as Record<string, { partOfSpeech: string; definitions: { definition: string; examples?: string[] }[] }[]>;
-  // the book's own language first; otherwise English, otherwise whatever language the word belongs to
-  const en = j[lang] ?? j.en ?? Object.values(j)[0];
+  // the book's own language only: the same letters are often another word elsewhere ("come", "red", "pie")
+  const en = j[lang] ?? (lang === 'en' ? Object.values(j)[0] : undefined);
   if (!en?.length) return null;
   const meanings = en
     .map((e) => ({
@@ -154,32 +154,58 @@ async function fromWiktionary(w: string, lang = 'en'): Promise<Definition | null
   return meanings.length ? { word: w, meanings, source: 'Wiktionary' } : null;
 }
 
-/** A downloaded dictionary's entry in the shape the word sheet shows. */
-function fromPack(word: string, entries: DictEntry[], bases: [string, DictEntry[]][] = []): Definition {
+const POS: Record<string, Record<string, string>> = {
+  es: { noun: 'sustantivo', verb: 'verbo', adj: 'adjetivo', adv: 'adverbio', pron: 'pronombre', prep: 'preposición', conj: 'conjunción', article: 'artículo', det: 'determinante', num: 'numeral', intj: 'interjección', participle: 'participio', contraction: 'contracción', form: 'forma' },
+  fr: { noun: 'nom', verb: 'verbe', adj: 'adjectif', adv: 'adverbe', pron: 'pronom', prep: 'préposition', conj: 'conjonction', article: 'article', det: 'déterminant', num: 'numéral', intj: 'interjection', participle: 'participe', form: 'forme' },
+  en: { noun: 'noun', verb: 'verb', adj: 'adjective', adv: 'adverb', pron: 'pronoun', prep: 'preposition', conj: 'conjunction', det: 'determiner', num: 'number', intj: 'interjection', form: 'form' },
+  de: { noun: 'Substantiv', verb: 'Verb', adj: 'Adjektiv', adv: 'Adverb', pron: 'Pronomen', prep: 'Präposition', conj: 'Konjunktion', article: 'Artikel', form: 'Form' },
+  it: { noun: 'sostantivo', verb: 'verbo', adj: 'aggettivo', adv: 'avverbio', pron: 'pronome', prep: 'preposizione', conj: 'congiunzione', article: 'articolo', form: 'forma' },
+  pt: { noun: 'substantivo', verb: 'verbo', adj: 'adjetivo', adv: 'advérbio', pron: 'pronome', prep: 'preposição', conj: 'conjunção', article: 'artigo', form: 'forma' },
+};
+const FORM_OF: Record<string, string> = { en: 'form of', es: 'forma de', fr: 'forme de', de: 'Form von', it: 'forma di', pt: 'forma de' };
+/** "final₄, conclusión₁₋₂": Wiktionary's own numbering of meanings, which means nothing outside it */
+const cleanGloss = (g: string) => g.replace(/[\u2080-\u208e]+/g, '').replace(/\s+([,.;:])/g, '$1').trim();
+
+/** A downloaded dictionary's entry in the shape the word sheet shows, in the dictionary's own language. */
+function fromPack(word: string, entries: DictEntry[], bases: [string, DictEntry[]][], lang: string): Definition {
   const meanings: Definition['meanings'] = [];
-  // the word's own meanings first, then "past tense of …" and what that base word means
-  entries = [...entries].sort((a, b) => Number(!!a[4]?.length) - Number(!!b[4]?.length));
-  for (const [pos, gl, ex, , lemmas] of entries) {
-    if (lemmas?.length) meanings.push({ pos, defs: [{ d: gl[0] ?? `${tr('form of')} ${lemmas.join(', ')}` }], synonyms: [] });
-    else meanings.push({ pos, defs: gl.map((d, i) => ({ d, ex: i === 0 && ex ? ex : undefined })), synonyms: [] });
+  const posOf = (p: string) => POS[lang]?.[p] ?? p;
+  const defsOf = (gl: string[], ex?: string | 0) => gl.map(cleanGloss).filter((d) => d.length > 1).map((d, i) => ({ d, ex: i === 0 && ex ? ex : undefined }));
+  const own = entries.filter((e) => !e[4]?.length);
+  for (const [pos, gl, ex] of own) meanings.push({ pos: posOf(pos), defs: defsOf(gl, ex), synonyms: [] });
+  // a form of another word ("insultan", "went"): what that word means. When the word also has meanings of its own ("vino"),
+  // those come first and the base word gets one line
+  for (const [b, es] of bases) {
+    const mine = es.filter((e) => !e[4]?.length);
+    const verb = mine.find((e) => e[0] === 'verb') ?? mine[0];
+    if (own.length) {
+      if (verb) meanings.push({ pos: `${FORM_OF[lang] ?? FORM_OF.en} ${b}`, defs: defsOf(verb[1]).slice(0, 1), synonyms: [] });
+    } else for (const [pos, gl, ex] of mine) meanings.push({ pos: `${posOf(pos)} · ${b}`, defs: defsOf(gl, ex), synonyms: [] });
   }
-  // an inflected form: what its base word means, right under it
-  for (const [b, es] of bases)
-    for (const [pos, gl, ex, , lemmas] of es) if (!lemmas?.length) meanings.push({ pos: `${pos} · ${b}`, defs: gl.map((d, i) => ({ d, ex: i === 0 && ex ? ex : undefined })), synonyms: [] });
-  return { word, phonetic: [...entries, ...bases.flatMap(([, e]) => e)].find((e) => e[3])?.[3] || undefined, meanings, source: 'Wiktionary · offline' };
+  // the base word is not in the dictionary: at least which word it comes from
+  if (!meanings.some((m) => m.defs.length)) for (const [pos, gl, , , lemmas] of entries) if (lemmas?.length) meanings.push({ pos: posOf(pos), defs: [{ d: gl[0] ?? `${FORM_OF[lang] ?? FORM_OF.en} ${lemmas.join(', ')}` }], synonyms: [] });
+  return { word, phonetic: [...entries, ...bases.flatMap(([, e]) => e)].find((e) => e[3])?.[3] || undefined, meanings: meanings.filter((m) => m.defs.length), source: 'Wiktionary · offline' };
 }
 
 /** The downloaded dictionary first (instant, works offline), then the online ones. */
 export async function define(word: string, lang = 'en'): Promise<Definition | null> {
-  const off = await offlineDefine(variants(word, lang).concat(word), lang).catch(() => null);
-  if (off) {
+  const fromPhone = async (forms: string[], l: string) => {
+    const off = await offlineDefine(forms, l).catch(() => null);
+    if (!off) return null;
     const lemmas = [...new Set(off.entries.flatMap((e) => e[4] ?? []))].slice(0, 2);
     const bases: [string, DictEntry[]][] = [];
-    for (const l of lemmas) {
-      const x = await offlineDefine([l], lang).catch(() => null);
+    for (const b of lemmas) {
+      const x = await offlineDefine([b], l).catch(() => null);
       if (x) bases.push([x.word, x.entries]);
     }
-    return fromPack(off.word, off.entries, bases);
+    return fromPack(off.word, off.entries, bases, l);
+  };
+  const here = await fromPhone([word, ...variants(word, lang)], lang);
+  if (here) return here;
+  // a whole dictionary of the book's language does not know it: a word borrowed from English ("software"), as English explains it
+  if (lang !== 'en' && (await hasPack(lang))) {
+    const en = await fromPhone([word.toLowerCase()], 'en');
+    if (en) return { ...en, source: 'Wiktionary · English' };
   }
   return defineOnline(word, lang);
 }
@@ -199,7 +225,7 @@ export async function translate(word: string, from: string, to: string): Promise
 }
 
 async function defineOnline(word: string, lang = 'en'): Promise<Definition | null> {
-  return cached(`def:${lang}:` + word.toLowerCase(), async () => {
+  return cached(`def2:${lang}:` + word.toLowerCase(), async () => {
     let failure: unknown = null;
     for (const v of variants(word, lang)) {
       for (const src of [(x: string) => fromDictionaryApi(x, lang), (x: string) => fromWiktionary(x, lang)]) {
@@ -211,11 +237,6 @@ async function defineOnline(word: string, lang = 'en'): Promise<Definition | nul
         }
       }
     }
-    // a word the book borrowed from English (or the reverse): the other dictionary may know it
-    if (lang !== 'en') {
-      const d = await fromWiktionary(word.toLowerCase(), 'en').catch(() => null);
-      if (d) return d;
-    }
     if (failure) throw failure;
     return null;
   });
@@ -223,8 +244,11 @@ async function defineOnline(word: string, lang = 'en'): Promise<Definition | nul
 
 const ROOT_LANGS = 'Ancient Greek|Koine Greek|Byzantine Greek|Greek|New Latin|Late Latin|Medieval Latin|Latin|Old French|Middle French|French|Old English|Middle English|Proto-Indo-European|Proto-Germanic|Old Norse|Arabic|Sanskrit|Italian|Spanish|German|Dutch|Hebrew|Persian';
 
-export async function origin(word: string): Promise<Origin | null> {
-  return cached('ety:' + word.toLowerCase(), async () => {
+/** the heading a language has on Wiktionary's pages */
+const SECTION: Record<string, string> = { en: 'English', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese' };
+export async function origin(word: string, lang = 'en'): Promise<Origin | null> {
+  const section = SECTION[lang] ?? 'English';
+  return cached(`ety2:${lang}:` + word.toLowerCase(), async () => {
     const tryWord = async (w: string) => {
       const r = await fetch(`https://en.wiktionary.org/api/rest_v1/page/html/${encodeURIComponent(w)}`, { headers: HDRS });
       if (r.status === 404) return null;
@@ -232,14 +256,16 @@ export async function origin(word: string): Promise<Origin | null> {
       return r.text();
     };
     let html: string | null = null;
-    for (const v of variants(word)) {
+    for (const v of variants(word, lang)) {
       html = (await tryWord(v).catch(() => null)) ?? null;
-      if (html && /Etymology/i.test(html)) break;
+      // the page must have this language's own part: Spanish "red" is not English "red"
+      if (html && /Etymology/i.test(html) && (lang === 'en' || html.includes(`id="${section}"`))) break;
       html = null;
     }
     if (!html) return null;
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const english = doc.querySelector('h2#English')?.closest('section') ?? doc.body;
+    const english = doc.querySelector(`h2#${section}`)?.closest('section') ?? (lang === 'en' ? doc.body : null);
+    if (!english) return null;
     const heads = Array.from(english.querySelectorAll('h3, h4')).filter((h) => /^Etymology/i.test(h.textContent ?? ''));
     const text: string[] = [];
     for (const h of heads.slice(0, 2)) {
@@ -278,7 +304,7 @@ interface WikiPage {
   missing?: boolean;
 }
 
-async function queryWiki(params: Record<string, string>): Promise<WikiPage | null> {
+async function queryWiki(params: Record<string, string>, wl = 'en'): Promise<WikiPage | null> {
   const qs = new URLSearchParams({
     action: 'query',
     format: 'json',
@@ -292,7 +318,7 @@ async function queryWiki(params: Record<string, string>): Promise<WikiPage | nul
     exlimit: 'max',
     ...params,
   });
-  const r = await fetch(`https://en.wikipedia.org/w/api.php?${qs}`, { headers: HDRS });
+  const r = await fetch(`https://${wl}.wikipedia.org/w/api.php?${qs}`, { headers: HDRS });
   if (!r.ok) throw new Error(`wikipedia ${r.status}`);
   const j = (await r.json()) as { query?: { pages?: Record<string, WikiPage> } };
   const pages = Object.values(j.query?.pages ?? {}).filter((p) => !p.missing && p.extract);
@@ -382,9 +408,9 @@ function toImages(pages: Record<string, RawInfo> | undefined, first?: string, to
 
 const IMG_PROPS = { prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: '640', origin: '*', format: 'json', action: 'query' };
 
-async function articleImages(title: string, lead?: string, term?: string): Promise<WikiImage[]> {
+async function articleImages(title: string, lead?: string, term?: string, wl = 'en'): Promise<WikiImage[]> {
   const qs = new URLSearchParams({ ...IMG_PROPS, generator: 'images', titles: title, gimlimit: '50' });
-  const r = await fetch(`https://en.wikipedia.org/w/api.php?${qs}`, { headers: HDRS });
+  const r = await fetch(`https://${wl}.wikipedia.org/w/api.php?${qs}`, { headers: HDRS });
   if (!r.ok) return [];
   const j = (await r.json()) as { query?: { pages?: Record<string, RawInfo> } };
   return toImages(j.query?.pages, lead, subjectTokens(title, term ?? ''), 6);
@@ -399,20 +425,23 @@ async function commonsImages(term: string): Promise<WikiImage[]> {
   return toImages(j.query?.pages, undefined, subjectTokens(term), 4);
 }
 
+/** Wikipedia, in the language of the word (the languages the dictionaries cover; English otherwise) */
+const wikiLang = (l: string) => (SECTION[l] ? l : 'en');
 /** Wikipedia article (with a gallery of pictures); exact title first, then best search hit. */
-export async function wiki(term: string, exactOnly = false): Promise<WikiCard | null> {
-  return cached(`wiki:${exactOnly ? 'x:' : ''}${term.toLowerCase()}`, async () => {
+export async function wiki(term: string, exactOnly = false, lang = 'en'): Promise<WikiCard | null> {
+  const wl = wikiLang(lang);
+  return cached(`wiki:${wl === 'en' ? '' : wl + ':'}${exactOnly ? 'x:' : ''}${term.toLowerCase()}`, async () => {
     const cap = term.charAt(0).toUpperCase() + term.slice(1);
-    let page = await queryWiki({ titles: term }).catch(() => null);
-    if (!page && cap !== term) page = await queryWiki({ titles: cap });
-    if (page && /may refer to|disambiguation/i.test(page.extract ?? '') && !exactOnly) {
-      page = (await queryWiki({ generator: 'search', gsrsearch: term, gsrlimit: '2', gsrnamespace: '0' }).catch(() => null)) ?? page;
+    let page = await queryWiki({ titles: term }, wl).catch(() => null);
+    if (!page && cap !== term) page = await queryWiki({ titles: cap }, wl);
+    if (page && /may refer to|disambiguation|puede (?:referirse|hacer referencia)|desambiguación|peut (?:désigner|faire référence)|homonymie|steht für|può riferirsi|pode referir-se/i.test(`${page.description ?? ''} ${(page.extract ?? '').slice(0, 400)}`) && !exactOnly) {
+      page = (await queryWiki({ generator: 'search', gsrsearch: term, gsrlimit: '2', gsrnamespace: '0' }, wl).catch(() => null)) ?? page;
     }
-    if (!page && !exactOnly) page = await queryWiki({ generator: 'search', gsrsearch: term, gsrlimit: '1', gsrnamespace: '0' });
+    if (!page && !exactOnly) page = await queryWiki({ generator: 'search', gsrsearch: term, gsrlimit: '1', gsrnamespace: '0' }, wl);
 
     let images: WikiImage[] = [];
     if (page) {
-      images = await articleImages(page.title, page.thumbnail?.source, term).catch(() => []);
+      images = await articleImages(page.title, page.thumbnail?.source, term, wl).catch(() => []);
       // the lead picture is always allowed, even if the filters above would have dropped it (and never twice: the same file comes
       // back at another size from the article's picture list)
       // (but not a vector drawing rendered as a picture: maps of colour, logos, diagrams)
@@ -440,7 +469,7 @@ export async function wiki(term: string, exactOnly = false): Promise<WikiCard | 
       html: rich.html,
       thumb: images[0]?.src ?? page.thumbnail?.source,
       images,
-      url: page.canonicalurl ?? page.fullurl ?? `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
+      url: page.canonicalurl ?? page.fullurl ?? `https://${wl}.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
     };
   });
 }

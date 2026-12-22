@@ -249,6 +249,15 @@ const has = async (d: FileSystemDirectoryHandle, name: string) => {
   }
 };
 
+/** The size of a file, 0 when there is none. (One being downloaded, or whose download was cut off, exists but is empty.) */
+const sizeOf = async (d: FileSystemDirectoryHandle, name: string) => {
+  try {
+    return (await (await d.getFileHandle(name)).getFile()).size;
+  } catch {
+    return 0;
+  }
+};
+
 async function runtimeReady() {
   try {
     return await has(await dir('piper-rt'), 'rt.ok');
@@ -263,7 +272,7 @@ export async function neuralStored(): Promise<string[]> {
     if (!(await runtimeReady())) return [];
     const d = await dir('piper', true);
     const out: string[] = [];
-    for await (const k of d.keys()) if (k.endsWith('.onnx') && (await has(d, `${k}.json`))) out.push(k.slice(0, -5));
+    for await (const k of d.keys()) if (k.endsWith('.onnx') && (await sizeOf(d, k)) > 1_000_000 && (await sizeOf(d, `${k}.json`)) > 0) out.push(k.slice(0, -5));
     // every reader of a voice file that is on the phone is ready too
     for (const v of NEURAL_VOICES) if (v.id.includes('#') && out.includes(modelOf(v.id))) out.push(v.id);
     return out;
@@ -290,13 +299,20 @@ async function save(d: FileSystemDirectoryHandle, name: string, from: string | s
   if (!r?.body) throw new Error(`download failed (${why})`);
   const w = await (await d.getFileHandle(name, { create: true })).createWritable();
   const reader = r.body.getReader();
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    await w.write(value);
-    onBytes(value.length);
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      await w.write(value);
+      onBytes(value.length);
+    }
+    await w.close();
+  } catch (e) {
+    // cut off half way: nothing is left behind that could pass for the whole file
+    await w.abort().catch(() => {});
+    await d.removeEntry(name).catch(() => {});
+    throw e;
   }
-  await w.close();
 }
 
 let rtLoad: Promise<void> | null = null;
@@ -408,7 +424,33 @@ export class NeuralEngine {
       if (this.loading?.p === p) this.loading = null;
     }
   }
-  say(text: string, rate: number) {
+  /** speech made lately, ready to be used again: what was prepared before Listen was pressed, and what a skip back asks for */
+  private made = new Map<string, { samples: Float32Array; rate: number; ms?: number }>();
+  private making = new Map<string, Promise<{ samples: Float32Array; rate: number; ms?: number }>>();
+  say(text: string, rate: number): Promise<{ samples: Float32Array; rate: number; ms?: number }> {
+    const key = `${this.voice}|${rate}|${text}`;
+    const had = this.made.get(key);
+    if (had) return Promise.resolve(had);
+    const now = this.making.get(key);
+    if (now) return now;
+    const p = this.make(text, rate).then((r) => {
+      this.made.set(key, r);
+      // about three minutes of speech at most (some 15 MB), the oldest let go first
+      let n = 0;
+      for (const v of this.made.values()) n += v.samples.length;
+      for (const [k, v] of this.made) {
+        if (n <= 4_000_000) break;
+        this.made.delete(k);
+        n -= v.samples.length;
+      }
+      return r;
+    });
+    this.making.set(key, p);
+    const done = () => void (this.making.get(key) === p && this.making.delete(key));
+    p.then(done, done);
+    return p;
+  }
+  private make(text: string, rate: number) {
     const job = this.call<{ samples: Float32Array; rate: number; ms?: number }>({ type: 'say', text, rate });
     // a piece that takes this long means the engine is stuck (a phone short of memory, a worker that died quietly):
     // start the engine afresh and say so, instead of waiting for ever
@@ -424,6 +466,7 @@ export class NeuralEngine {
   /** Stops at once: sentences waiting are dropped (the one being made finishes, and its result is ignored). */
   cancel() {
     if (!this.w) return;
+    this.making.clear();
     this.w.postMessage({ type: 'cancel' });
     const err = new Error('stopped');
     for (const [id, t] of [...this.waits]) {
@@ -437,6 +480,7 @@ export class NeuralEngine {
     this.w = null;
     this.voice = '';
     this.loading = null;
+    this.making.clear();
     this.waits.forEach((t) => t.fail(new Error('stopped')));
     this.waits.clear();
   }

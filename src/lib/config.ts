@@ -1,7 +1,7 @@
 // Set these before publishing. SUPPORT_EMAIL receives AI-answer reports and user feedback.
 export const SUPPORT_EMAIL = 'aeroxlabs@gmail.com';
 export const PRIVACY_URL = 'https://frogity-site.vercel.app/privacy';
-export const APP_VERSION = '8.0.19';
+export const APP_VERSION = '8.0.20';
 /** How a version is named to readers: a zero in the middle is the letter "o", as in "8o.1" (8.0.1) or "8o" (8.0.0); older
  * versions keep their numbers ("7.8"). */
 export const displayVersion = (v: string = APP_VERSION) => {

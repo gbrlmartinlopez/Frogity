@@ -1,7 +1,7 @@
 // The full story, read inside the app: a news card is the short overview; this is what is behind it. The page is fetched,
 // the article is lifted out of it (no menus, adverts or comment threads), and shown in plain, readable type.
-// Nothing is saved unless the reader chooses to keep it.
-import * as db from './db';
+// What was opened stays readable for a few days in a small store of its own (newsStore.ts), which also holds the day saved for offline.
+import { getSaved, putSaved } from './newsStore';
 import { NOISE, fetchBlob, meta, pickMain } from './links';
 import { sanitizeHtml } from './sanitize';
 
@@ -14,9 +14,18 @@ export interface Article {
 }
 
 export async function readArticle(url: string): Promise<Article> {
-  const key = 'article:' + url;
-  const hit = await db.get<{ a: Article; at: number }>('kv', key).catch(() => undefined);
-  if (hit && Date.now() - hit.at < 2 * 864e5) return hit.a;
+  const key = 'a:' + url;
+  const hit = await getSaved<Article>(key);
+  // (saved without its pictures for offline: with a connection the whole page is better)
+  if (hit && (!hit.day || navigator.onLine === false)) return hit.v;
+  try {
+    return await fetchArticle(url, key, !hit);
+  } catch (e) {
+    if (hit) return hit.v;
+    throw e;
+  }
+}
+async function fetchArticle(url: string, key: string, keep: boolean): Promise<Article> {
   const got = await fetchBlob(url, 6_000_000);
   if (got.type && !/html|xml/.test(got.type)) throw new Error('That link is not a web page.');
   const doc = new DOMParser().parseFromString(await got.blob.text(), 'text/html');
@@ -49,6 +58,6 @@ export async function readArticle(url: string): Promise<Article> {
   const text = (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').trim();
   if (text.length < 300) throw new Error('This page has no article text Froggy can read here (it may need a subscription or sign-in).');
   const a: Article = { title, site, url: base, html, words: text.split(/\s+/).length };
-  db.put('kv', key, { a, at: Date.now() }).catch(() => {});
+  if (keep) putSaved(key, a, html.length * 2).catch(() => {});
   return a;
 }

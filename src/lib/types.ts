@@ -133,6 +133,9 @@ export interface Settings {
   dlDicts?: boolean;
   /** download a natural voice for each of them that has one (default yes) */
   dlVoices?: boolean;
+  /** save the day's news and articles to read without a connection (off until turned on), and only on Wi-Fi (default yes) */
+  offlineNews?: boolean;
+  offlineNewsWifi?: boolean;
   /** show a Liquid view as flipping pages instead of one long scroll */
   pageFlip?: boolean;
   /** the first full week of reading has been reached: the gradient app icon is unlocked */

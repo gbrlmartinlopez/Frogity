@@ -16,7 +16,7 @@ export const LQ_VERSION = 'lq16';
 /** bump to have every document looked at again (the page check changed) */
 const PLAN_V = 4;
 
-export type JobKind = 'scan' | 'liquid' | 'images' | 'voice' | 'dict';
+export type JobKind = 'scan' | 'liquid' | 'images' | 'voice' | 'dict' | 'news';
 
 export interface ScanJob {
   id: string;

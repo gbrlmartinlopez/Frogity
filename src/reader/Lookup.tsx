@@ -129,8 +129,8 @@ export function LookupCard({ word, lang = 'en', onClose, onHighlight, character 
     setFailed({ define: false, origin: false, wiki: false, book: false });
     const fail = (t: Tab) => () => setFailed((f) => ({ ...f, [t]: true }));
     define(w, lang).then(setDef, () => (setDef(null), fail('define')()));
-    origin(w).then(setEty, () => (setEty(null), fail('origin')()));
-    wiki(w).then(setWk, () => (setWk(null), fail('wiki')()));
+    origin(w, lang).then(setEty, () => (setEty(null), fail('origin')()));
+    wiki(w, false, lang).then(setWk, () => (setWk(null), fail('wiki')()));
   }, [w, attempt, lang]);
 
   // If there's no dictionary entry but Wikipedia knows it, lead with Wikipedia.
@@ -160,7 +160,7 @@ export function LookupCard({ word, lang = 'en', onClose, onHighlight, character 
   const title = tab === 'book' && character ? character.info.name : rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1);
   const loading = (tab === 'define' && def === undefined) || (tab === 'origin' && ety === undefined) || (tab === 'wiki' && wk === undefined);
   const inBook = tab === 'book' && character;
-  const moreUrl = tab === 'wiki' && wk ? wk.url : tab === 'origin' ? `https://en.wiktionary.org/wiki/${encodeURIComponent(w)}#Etymology` : `https://en.wiktionary.org/wiki/${encodeURIComponent(w)}`;
+  const moreUrl = tab === 'wiki' && wk ? wk.url : tab === 'origin' ? `https://en.wiktionary.org/wiki/${encodeURIComponent(w)}#${lang === 'en' ? 'Etymology' : { es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese' }[lang] ?? 'Etymology'}` : `https://${isDictLang(lang) ? lang : 'en'}.wiktionary.org/wiki/${encodeURIComponent(w)}`;
 
   return createPortal(
     <>

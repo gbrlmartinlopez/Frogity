@@ -45,6 +45,7 @@ import { LQ_VERSION, focusDoc, isWorking, liquidPageStore, pageStore, prepareNow
 import { KIND_LABEL } from '../lib/formats/detect';
 import { fontById } from '../lib/fonts';
 import { guessLang } from '../lib/tts';
+import { userLang } from '../lib/dicts';
 import { tidyTables } from './tables';
 
 
@@ -1416,11 +1417,11 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
   const voicePrefs = settings.voiceByLang;
   useEffect(() => {
     const root = flowRef.current;
-    if (!flowReady || !root || !voicePrefs || !Object.keys(voicePrefs).length) return;
+    if (!flowReady || !root) return;
     const t = setTimeout(() => {
       const lang = readingLang(id, () => Array.from(root.querySelectorAll('p'), (p) => p.textContent).slice(0, 120).join(' '));
       warmVoiceFor(lang.slice(0, 2));
-    }, 2500);
+    }, 900);
     return () => clearTimeout(t);
   }, [flowReady, id, voicePrefs]);
 
@@ -1448,6 +1449,19 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
   }, [flowReady, id]);
 
   // the words a lookup was opened for, so the word sheet can highlight them too
+  // the language words are looked up in: the book's. On original pages there is no text view to ask, so it is told from the words
+  // of the pages on screen (never taken for English: "red" and "come" are Spanish words too)
+  const pageLang = useRef<{ id: string; l: string } | null>(null);
+  const wordLang = () => {
+    const known = flowRef.current?.dataset.lang;
+    if (known) return known;
+    if (pageLang.current?.id === id) return pageLang.current.l;
+    const text = Array.from(scroller?.querySelectorAll('.textLayer, .ocr-layer') ?? [], (e) => e.textContent ?? '').join(' ');
+    if (text.length < 80) return userLang();
+    const l = readingLang(id, () => text).slice(0, 2);
+    if (text.length > 600) pageLang.current = { id, l };
+    return l;
+  };
   const lookupAnchor = useRef<ReturnType<typeof anchorFromSelection>>(null);
   /** Highlights the selected words (or the words a lookup was opened for). Words already highlighted are not highlighted again; a
    * selection that overlaps highlights joins them into one, so a passage is only ever marked once (and removed with one tap). */
@@ -2451,7 +2465,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
           toast('Copied');
         }}
       />
-      <LookupCard word={lookup} lang={flowRef.current?.dataset.lang ?? 'en'} onClose={() => setLookup(null)} onHighlight={liquid && lookupAnchor.current ? () => void addHighlight(lookupAnchor.current) : undefined} character={lookupChar} />
+      <LookupCard word={lookup} lang={lookup ? wordLang() : 'en'} onClose={() => setLookup(null)} onHighlight={liquid && lookupAnchor.current ? () => void addHighlight(lookupAnchor.current) : undefined} character={lookupChar} />
       <ZoomViewer src={zoom?.src ?? null} mask={zoom?.mask} ratio={zoom?.ratio} onClose={() => setZoom(null)} />
 
       <TypeSheet open={sheet === 'type'} onClose={() => setSheet(null)} isPdf={isPdf} mode={mode} onMode={switchMode} prep={liq} pages={doc.pages} onRetry={() => prepareNow(doc)} />

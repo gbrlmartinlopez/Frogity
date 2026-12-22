@@ -16,6 +16,38 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    v: '8.0.20',
+    date: '2026-12-22',
+    areas: [
+      {
+        dir: 'listen',
+        items: [
+          { file: 'natural-voice', what: 'Natural voices start faster: the voice loads with the book and the first sentences are ready before you press Listen.' },
+          { file: 'stand-in', what: 'If the phone’s voice has to stand in, the natural one takes over by itself as soon as it is ready.' },
+        ],
+      },
+      {
+        dir: 'reader',
+        items: [
+          { file: 'selection', what: 'On original pages, holding a word marks exactly that word, not the one beside it.' },
+          { file: 'dictionary', what: 'Words are always looked up in the book’s own language, and only everyday, reliable translations are shown.' },
+        ],
+      },
+      {
+        dir: 'interesting',
+        items: [
+          { file: 'offline-news', what: 'The day’s news and articles can be saved by themselves to read without a connection: a few MB, replaced each day.' },
+        ],
+      },
+      {
+        dir: 'stats',
+        items: [
+          { file: 'listened', what: 'The headphones beside your listening time are the right size again.' },
+        ],
+      },
+    ],
+  },
+  {
     v: '8.0.19',
     date: '2026-12-15',
     areas: [

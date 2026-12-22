@@ -1,5 +1,6 @@
 // Short, human messages for the streak bubble. They react to today's minutes, the week, the streak,
 // the time of day, and (sometimes) to the user's own name, authors and words.
+import { loc, tr } from './i18n';
 import { COUNT_MS, dayKey } from './store';
 import type { DocMeta } from './types';
 import { isGuide, type Harvest } from './harvest';
@@ -29,8 +30,8 @@ const rng = (seed: string) => {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 };
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** a line in the reader's language, with its numbers and names put in */
+export const say = (line: string, v: Record<string, string | number> = {}) => tr(line).replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 export const displayName = (name: string) => {
   const n = name.trim();
@@ -63,27 +64,27 @@ export function cheer(ctx: CheerCtx): { main: string; fun?: string } {
   const weighted: [string, number][] = [];
   const add = (s: string, w: number) => weighted.push([s, w]);
   if (m === 0) {
-    if (ctx.streak > 0) add(`Read for a minute and your ${ctx.streak}-day streak lives on.`, 4);
-    else add('A page a day. Start with one minute.', 4);
-    if (hour >= 20) add('A few pages before sleep?', 2);
-    if (hour < 10) add('Morning pages — the quiet hours are the best ones.', 2);
-    if (daysRead >= 2) add(`${daysRead} of the last 7 days so far. Make it ${Math.min(7, daysRead + 1)}.`, 2);
+    if (ctx.streak > 0) add(say('Read for a minute and your {n}-day streak lives on.', { n: ctx.streak }), 4);
+    else add(say('A page a day. Start with one minute.'), 4);
+    if (hour >= 20) add(say('A few pages before sleep?'), 2);
+    if (hour < 10) add(say('Morning pages — the quiet hours are the best ones.'), 2);
+    if (daysRead >= 2) add(say('{n} of the last 7 days so far. Make it {m}.', { n: daysRead, m: Math.min(7, daysRead + 1) }), 2);
   } else if (m < goalM) {
-    if (left <= 5) add(`${plural(left, 'minute')} from today’s goal.`, 5);
-    if (m >= 45 && m < 60) add(`${plural(60 - m, 'minute')} away from an hour. Hours add up.`, 5);
-    if (m >= 10) add(`${plural(m, 'minute')} today. Ready for the next stretch?`, 4);
-    add(`${m} min in, ${left} to go.`, 3);
-    if (yesterday > 0 && ctx.todayMs > yesterday) add('Already more than yesterday.', 3);
-    if (weekMin >= 30) add(`${weekMin} minutes this week and counting.`, 2);
+    if (left <= 5) add(say('{n} min from today’s goal.', { n: left }), 5);
+    if (m >= 45 && m < 60) add(say('{n} min away from an hour. Hours add up.', { n: 60 - m }), 5);
+    if (m >= 10) add(say('{n} min today. Ready for the next stretch?', { n: m }), 4);
+    add(say('{n} min in, {m} to go.', { n: m, m: left }), 3);
+    if (yesterday > 0 && ctx.todayMs > yesterday) add(say('Already more than yesterday.'), 3);
+    if (weekMin >= 30) add(say('{n} minutes this week and counting.', { n: weekMin }), 2);
   } else {
-    add(`Goal reached — ${plural(m, 'minute')} today.`, 4);
-    add(`${plural(m, 'minute')}. Anything more is a bonus.`, 3);
-    if (m >= 60) add(`${(m / 60).toFixed(1)} hours today. That’s a real session.`, 5);
-    if (yesterday > 0 && ctx.todayMs > yesterday) add('A bigger day than yesterday.', 2);
+    add(say('Goal reached — {n} min today.', { n: m }), 4);
+    add(say('{n} min. Anything more is a bonus.', { n: m }), 3);
+    if (m >= 60) add(say('{n} hours today. That’s a real session.', { n: (m / 60).toFixed(1) }), 5);
+    if (yesterday > 0 && ctx.todayMs > yesterday) add(say('A bigger day than yesterday.'), 2);
   }
-  if (best && best.ms >= 10 * 60000 && ctx.todayMs < best.ms) add(`${WEEKDAYS[best.dow]} was your best day this week.`, 1.5);
-  if (daysRead >= 4) add(`${daysRead} reading days in the last 7.`, 2);
-  if ([3, 7, 14, 21, 30, 50, 100, 200, 365].includes(ctx.streak)) add(`${ctx.streak}-day streak. Quietly impressive.`, 6);
+  if (best && best.ms >= 10 * 60000 && ctx.todayMs < best.ms) add(say('Your best day this week was {day}.', { day: new Date(`${best.k}T12:00`).toLocaleDateString(loc(), { weekday: 'long' }) }), 1.5);
+  if (daysRead >= 4) add(say('{n} reading days in the last 7.', { n: daysRead }), 2);
+  if ([3, 7, 14, 21, 30, 50, 100, 200, 365].includes(ctx.streak)) add(say('{n}-day streak. Quietly impressive.', { n: ctx.streak }), 6);
 
   const total = weighted.reduce((a, [, w]) => a + w, 0);
   let r = rand() * total;
@@ -108,16 +109,16 @@ export function cheer(ctx: CheerCtx): { main: string; fun?: string } {
     const pool: string[] = [];
     if (authors.length) {
       const a = pick(authors).replace(/\s*,.*$/, '');
-      pool.push(`${a} would be proud of you.`, `${a} is glad someone is still reading.`);
+      pool.push(say('{a} would be proud of you.', { a }), say('{a} is glad someone is still reading.', { a }));
     }
     if (words.length) {
       const w = pick(words);
-      if (hour >= 19 || hour < 5) pool.push(`Nothing like a big bag of “${w}” before sleep.`);
-      else pool.push(`Today’s word: “${w}”.`, `A little “${w}” goes a long way.`);
+      if (hour >= 19 || hour < 5) pool.push(say('Nothing like a big bag of “{w}” before sleep.', { w }));
+      else pool.push(say('Today’s word: “{w}”.', { w }), say('A little “{w}” goes a long way.', { w }));
     }
-    if (dusty) pool.push(`“${dusty.name.length > 36 ? dusty.name.slice(0, 36) + '…' : dusty.name}” misses you.`);
-    if (unread && unread.progress > 0.05) pool.push(`${Math.round(unread.progress * 100)}% through “${unread.name.length > 30 ? unread.name.slice(0, 30) + '…' : unread.name}”.`);
-    if (ctx.docs.length >= 5) pool.push(`${ctx.docs.length} documents on the shelf. No pressure.`);
+    if (dusty) pool.push(say('“{t}” misses you.', { t: dusty.name.length > 36 ? dusty.name.slice(0, 36) + '…' : dusty.name }));
+    if (unread && unread.progress > 0.05) pool.push(say('{n}% through “{t}”.', { n: Math.round(unread.progress * 100), t: unread.name.length > 30 ? unread.name.slice(0, 30) + '…' : unread.name }));
+    if (ctx.docs.length >= 5) pool.push(say('{n} documents on the shelf. No pressure.', { n: ctx.docs.length }));
     if (pool.length) fun = pick(pool);
   }
   return { main, fun };

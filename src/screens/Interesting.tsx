@@ -23,6 +23,8 @@ import {
   type Topic,
   type WeekPick,
 } from '../lib/interesting';
+import { isSaved, saveDay, savedPicture, setOfflineNews, useOfflineNews } from '../lib/offlineNews';
+import { getSaved } from '../lib/newsStore';
 import { moodFor, type Mood } from '../lib/froggy';
 import { updateSettings, useStore } from '../lib/store';
 import { isGuide } from '../lib/harvest';
@@ -50,12 +52,21 @@ import { HomeTabs } from './HomeTabs';
 function Photo({ src, w, h, fill = false, className = '' }: { src?: string; w?: number; h?: number; fill?: boolean; className?: string }) {
   const [ratio, setRatio] = useState<number | undefined>(w && h ? w / h : undefined);
   const [bad, setBad] = useState(false);
+  // not reachable: the small copy saved with the day, if there is one
+  const [kept, setKept] = useState<string | null>(null);
+  useEffect(() => () => void (kept && URL.revokeObjectURL(kept)), [kept]);
+  const real = src;
+  src = kept ?? src;
+  const failed = () => {
+    if (kept || !real) return setBad(true);
+    void savedPicture(real).then((u) => (u ? setKept(u) : setBad(true)));
+  };
   if (!src || bad) return <div className={`photo empty ${fill ? 'fill' : ''} ${className}`} aria-hidden />;
   const ar = Math.max(0.7, Math.min(1.78, ratio ?? 1.5));
   return (
     <div className={`photo ${fill ? 'fill' : ''} ${className}`} style={fill ? undefined : { aspectRatio: String(ar) }}>
       <img className="bg" src={src} alt="" aria-hidden referrerPolicy="no-referrer" />
-      <img className="fg" src={src} alt="" decoding="async" referrerPolicy="no-referrer" draggable={false} onLoad={(e) => !ratio && setRatio(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))} onError={() => setBad(true)} />
+      <img className="fg" src={src} alt="" decoding="async" referrerPolicy="no-referrer" draggable={false} onLoad={(e) => !ratio && setRatio(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))} onError={failed} />
     </div>
   );
 }
@@ -270,6 +281,30 @@ function ageLine(generated: string, offline: boolean) {
   if (h < 30) return `${offline ? 'offline · ' : ''}updated ${h < 24 ? 'today' : 'yesterday'} ${when} · refreshes through the day`;
   return `${offline ? 'offline · ' : ''}from ${Math.round(h / 24)} ${Math.round(h / 24) === 1 ? 'day' : 'days'} ago · waiting for a fresh copy`;
 }
+/** the day kept for the hours without a connection: offered here, and once on, how much is saved and when */
+function OfflineDay() {
+  const on = useStore((s) => !!s.settings.offlineNews);
+  const st = useOfflineNews();
+  const act = (p: Promise<unknown>) => p.catch((e) => toast(tr((e as Error).message)));
+  const time = st.at ? new Date(st.at).toLocaleString(loc(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  return (
+    <button className="int-off" disabled={st.busy !== null} onClick={() => (tap('select'), void act(on ? saveDay(true) : setOfflineNews(true)))}>
+      <Icon name={on && st.at && st.busy === null ? 'check' : 'download'} size={16} />
+      <span>
+        <b>{st.busy !== null ? tr('Saving today to read offline') : on && st.at ? tr('Saved to read offline') : tr('Save the news to read offline')}</b>
+        <small className="mono">
+          {st.busy !== null
+            ? `${Math.round(st.busy * 100)}%`
+            : on && st.at
+              ? `${st.articles} ${tr('articles')} · ${(st.bytes / 1e6).toFixed(1)} MB · ${time}`
+              : tr('a few MB a day, by itself, replaced each day')}
+        </small>
+      </span>
+      {st.busy !== null && <i style={{ transform: `scaleX(${st.busy})` }} />}
+    </button>
+  );
+}
+
 function Today({ d, offline, mood, setDetail, wiki, onRefresh }: { d: Daily; offline: boolean; mood: Mood; setDetail: (x: Detail) => void; wiki: (t: string, note?: string) => void; onRefresh: () => void }) {
   const fact = factOfDay();
   const date = new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
@@ -295,6 +330,8 @@ function Today({ d, offline, mood, setDetail, wiki, onRefresh }: { d: Daily; off
           <Icon name="undo" size={17} />
         </button>
       </div>
+
+      <OfflineDay />
 
       {d.figure && (
         <button className="tcard bio" onClick={() => wiki(d.figure!.title, `Born ${d.figure!.year}`)}>
@@ -510,7 +547,10 @@ function News({ d: day, setDetail, mode }: { d: Daily; setDetail: (x: Detail) =>
   // the Local tab stays while the country's outlets are being read (or could not be reached), so it never vanishes
   const showLocal = hasLocal || hasOutlets(home);
   const topics = useMemo(() => [...(showLocal ? (['local'] as const) : []), ...new Set(d.news.map((s) => s.topic).filter((x): x is Topic => !!x))], [d, showLocal]);
-  const list = useMemo(() => withLocal(d, topic === 'all' || topic === 'local' ? d.news : d.news.filter((s) => s.topic === topic), home, topic), [d, topic, home]);
+  const all = useMemo(() => withLocal(d, topic === 'all' || topic === 'local' ? d.news : d.news.filter((s) => s.topic === topic), home, topic), [d, topic, home]);
+  // without a connection, the stories that can be read in full come first
+  const { articles: savedN } = useOfflineNews();
+  const list = useMemo(() => (navigator.onLine === false && savedN ? [...all.filter(isSaved), ...all.filter((s) => !isSaved(s))] : all), [all, savedN]);
   const place = tr(country(home)?.name ?? home.toUpperCase());
   return (
     <div className="news">
@@ -1040,6 +1080,14 @@ function StoryDetail({ s, start, d, setDetail, onAsk }: { s: Story; start?: numb
       setArt(await readArticle(s.sources[i].url));
       setState('idle');
     } catch (e) {
+      // another outlet's telling of the same story may be on the phone
+      for (let j = 0; j < s.sources.length; j++) {
+        const had = await getSaved<Article>('a:' + s.sources[j].url);
+        if (!had) continue;
+        setOpen(j);
+        setArt(had.v);
+        return setState('idle');
+      }
       const m = (e as Error).message || '';
       setErr(/Failed to fetch|NetworkError|Load failed|^$/i.test(m) ? 'Froggy could not reach that site. Check your connection, or open it in the browser.' : m);
       setState('error');

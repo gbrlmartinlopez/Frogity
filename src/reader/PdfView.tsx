@@ -1,4 +1,5 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { fitText } from './textFit';
 import { pdfjs, renderPage, type PDFDocumentProxy } from '../lib/formats/pdf';
 
 export interface PdfViewHandle {
@@ -136,11 +137,13 @@ export const PdfView = memo(forwardRef<PdfViewHandle, Props>(function PdfView({ 
     el.appendChild(tl);
     const cssScale = w0 / sizes[i].w;
     try {
-      const layer = new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: tl, viewport: page.getViewport({ scale: cssScale }) });
+      const content = await page.getTextContent();
+      const layer = new pdfjs.TextLayer({ textContentSource: content, container: tl, viewport: page.getViewport({ scale: cssScale }) });
       fix(); // pdf.js sizes the layer itself; keep the size this layer was built at
       await layer.render();
       fix();
       if (findQ.current) markFind(tl, findQ.current);
+      void fitText(page, content.items as { str?: string; fontName?: string }[], layer.textDivs, () => tl.isConnected);
     } catch {
       /* page was recycled */
     }

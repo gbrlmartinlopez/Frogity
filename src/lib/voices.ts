@@ -90,9 +90,17 @@ export async function prepareVoice(id: string, load = true): Promise<boolean> {
 
 /** A book opened: its language's natural voice is loaded now (or its interrupted download carries on), ready for Listen. */
 export function warmVoiceFor(lang: string) {
+  if (!neuralSupported()) return;
   const pref = voicePref(lang);
-  if (!isNeural(pref) || !neuralSupported()) return;
-  const id = neuralId(pref);
-  if (sharedEngine.isReady(id) || neuralDownloading(id)) return;
-  void prepareVoice(id);
+  if (isNeural(pref)) {
+    const id = neuralId(pref);
+    if (!sharedEngine.isReady(id) && !neuralDownloading(id)) void prepareVoice(id);
+    return;
+  }
+  if (pref) return; // the phone's own voice was chosen
+  // nothing chosen yet, but a natural voice of the language is on the phone: Listen will use it, so it is loaded too
+  void neuralStored().then((have) => {
+    const v = NEURAL_VOICES.filter((x) => x.lang.slice(0, 2) === lang && have.includes(x.id)).sort((a, b) => Number(!!b.rec) - Number(!!a.rec))[0];
+    if (v && !sharedEngine.isReady(v.id)) void prepareVoice(v.id);
+  }, () => {});
 }

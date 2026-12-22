@@ -1,3 +1,4 @@
+import { setOfflineNews, useOfflineNews } from '../lib/offlineNews';
 import { tr } from '../lib/i18n';
 import { StorageTools } from './StorageTools';
 import { useEffect, useRef, useState } from 'react';
@@ -10,7 +11,7 @@ import { getFolders, linkFolder, rescanAll, unlinkFolder, type LinkedFolder } fr
 import { formatSize } from '../lib/library';
 import { FontsSheet } from '../reader/sheets';
 import { About } from './About';
-import { useLang } from '../lib/i18n';
+import { loc, useLang } from '../lib/i18n';
 import { APP_VERSION, displayVersion } from '../lib/config';
 import { fontById } from '../lib/fonts';
 import { detectLang } from '../lib/voices';
@@ -157,6 +158,7 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
           </div>
           <Icon name="right" size={18} />
         </button>
+        <NewsRow />
         <div className="row" style={{ marginTop: 8, flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
           <div className="row-label">{tr("Language")}</div>
           <Segmented
@@ -396,6 +398,39 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
       <About open={about} onClose={() => setAbout(false)} />
       <WhatsNew open={news} version={APP_VERSION} onClose={() => setNews(false)} />
     </Sheet>
+  );
+}
+
+/** the day's news and articles, saved for the hours without a connection */
+function NewsRow() {
+  const s = useStore((x) => x.settings);
+  const st = useOfflineNews();
+  const fail = (e: unknown) => toast(tr((e as Error).message));
+  return (
+    <>
+      <div className="row">
+        <Icon name="download" />
+        <div className="grow">
+          <div className="row-label">{tr('News to read offline')}</div>
+          <div className="row-sub">
+            {st.busy !== null
+              ? `${tr('Saving today to read offline')} · ${Math.round(st.busy * 100)}%`
+              : s.offlineNews && st.at
+                ? `${st.articles} ${tr('articles')} · ${(st.bytes / 1e6).toFixed(1)} MB · ${new Date(st.at).toLocaleString(loc(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })}`
+                : tr('Saves the day’s stories and articles when there is a connection. A few MB, never more than 25: yesterday’s are deleted.')}
+          </div>
+        </div>
+        <Toggle on={!!s.offlineNews} onChange={(v) => void setOfflineNews(v).catch(fail)} label="News to read offline" />
+      </div>
+      {s.offlineNews && (
+        <div className="row">
+          <div className="grow">
+            <div className="row-label">{tr('Only on Wi-Fi')}</div>
+          </div>
+          <Toggle on={s.offlineNewsWifi !== false} onChange={(v) => updateSettings({ offlineNewsWifi: v })} label="Save news only on Wi-Fi" />
+        </div>
+      )}
+    </>
   );
 }
 

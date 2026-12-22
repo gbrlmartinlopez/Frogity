@@ -310,6 +310,18 @@ export default function App() {
     return () => clearTimeout(t);
   }, [ready, onboarded]);
 
+  // the day's news, for the hours without a connection (only when turned on)
+  useEffect(() => {
+    if (!ready || !onboarded) return;
+    let off = () => {};
+    let live = true;
+    void import('./lib/offlineNews').then((m) => live && (off = m.watchOfflineNews()));
+    return () => {
+      live = false;
+      off();
+    };
+  }, [ready, onboarded]);
+
   // plan the evening reminder again whenever things change
   useEffect(() => {
     if (!ready) return;
