@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2026-12-22T02:16:05.233Z",
+ "built": "2026-12-22T11:49:56.588Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -1910,21 +1910,6 @@
   },
   {
    "k": "election",
-   "t": "second round of Brazilian presidential election, 2022",
-   "w": "Brazil",
-   "a": "2026-10-25",
-   "cc": [
-    "br"
-   ],
-   "icon": {
-    "cc": "br"
-   },
-   "level": "national",
-   "wiki": "second round of Brazilian presidential election, 2022",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Brazilian general election",
    "w": "Brazil",
    "a": "2026-10-25",
@@ -1936,6 +1921,21 @@
    },
    "level": "national",
    "wiki": "2026 Brazilian general election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "second round of Brazilian presidential election, 2022",
+   "w": "Brazil",
+   "a": "2026-10-25",
+   "cc": [
+    "br"
+   ],
+   "icon": {
+    "cc": "br"
+   },
+   "level": "national",
+   "wiki": "second round of Brazilian presidential election, 2022",
    "auto": true
   },
   {
@@ -2180,85 +2180,6 @@
   },
   {
    "k": "election",
-   "t": "Fijian general election",
-   "w": "Fiji",
-   "a": "2026-12-31",
-   "cc": [
-    "fj"
-   ],
-   "icon": {
-    "cc": "fj"
-   },
-   "level": "national",
-   "wiki": "Fijian general election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Papua New Guinean general election",
-   "w": "Papua New Guinea",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "pg"
-   ],
-   "icon": {
-    "cc": "pg"
-   },
-   "level": "national",
-   "wiki": "Papua New Guinean general election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Slovak parliamentary election",
-   "w": "Slovakia",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "sk"
-   ],
-   "icon": {
-    "cc": "sk"
-   },
-   "level": "national",
-   "wiki": "Slovak parliamentary election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Tyrolean state election",
-   "w": "Austria",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "at"
-   ],
-   "icon": {
-    "cc": "at"
-   },
-   "level": "regional",
-   "wiki": "2027 Tyrolean state election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Maltese general election",
-   "w": "Malta",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "mt"
-   ],
-   "icon": {
-    "cc": "mt"
-   },
-   "level": "national",
-   "wiki": "2027 Maltese general election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Serbian presidential election",
    "w": "Serbia",
    "a": "2027-01-01",
@@ -2271,22 +2192,6 @@
    },
    "level": "national",
    "wiki": "2027 Serbian presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Gambian parliamentary election",
-   "w": "The Gambia",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "gm"
-   ],
-   "icon": {
-    "cc": "gm"
-   },
-   "level": "national",
-   "wiki": "2027 Gambian parliamentary election",
    "auto": true
   },
   {
@@ -2335,6 +2240,54 @@
    },
    "level": "national",
    "wiki": "2027 Slovenian presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Papua New Guinean general election",
+   "w": "Papua New Guinea",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "pg"
+   ],
+   "icon": {
+    "cc": "pg"
+   },
+   "level": "national",
+   "wiki": "Papua New Guinean general election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Slovak parliamentary election",
+   "w": "Slovakia",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "sk"
+   ],
+   "icon": {
+    "cc": "sk"
+   },
+   "level": "national",
+   "wiki": "Slovak parliamentary election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Tyrolean state election",
+   "w": "Austria",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "at"
+   ],
+   "icon": {
+    "cc": "at"
+   },
+   "level": "regional",
+   "wiki": "2027 Tyrolean state election",
    "auto": true
   },
   {
@@ -2435,6 +2388,22 @@
   },
   {
    "k": "election",
+   "t": "Maltese general election",
+   "w": "Malta",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "mt"
+   ],
+   "icon": {
+    "cc": "mt"
+   },
+   "level": "national",
+   "wiki": "2027 Maltese general election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Barbadian parliamentary election",
    "w": "Barbados",
    "a": "2027-01-01",
@@ -2463,6 +2432,22 @@
    },
    "level": "national",
    "wiki": "2027 East Timorese presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Gambian parliamentary election",
+   "w": "The Gambia",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "gm"
+   ],
+   "icon": {
+    "cc": "gm"
+   },
+   "level": "national",
+   "wiki": "2027 Gambian parliamentary election",
    "auto": true
   },
   {
@@ -2515,22 +2500,6 @@
   },
   {
    "k": "election",
-   "t": "Punjab Legislative Assembly election",
-   "w": "India",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "in"
-   ],
-   "icon": {
-    "cc": "in"
-   },
-   "level": "national",
-   "wiki": "2027 Punjab Legislative Assembly election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Upper Austrian state election",
    "w": "Austria",
    "a": "2027-01-01",
@@ -2543,6 +2512,22 @@
    },
    "level": "regional",
    "wiki": "2027 Upper Austrian state election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Punjab Legislative Assembly election",
+   "w": "India",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "in"
+   ],
+   "icon": {
+    "cc": "in"
+   },
+   "level": "national",
+   "wiki": "2027 Punjab Legislative Assembly election",
    "auto": true
   },
   {
@@ -2605,6 +2590,21 @@
    },
    "level": "national",
    "wiki": "2027 German presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Fijian general election",
+   "w": "Fiji",
+   "a": "2027-02-03",
+   "cc": [
+    "fj"
+   ],
+   "icon": {
+    "cc": "fj"
+   },
+   "level": "national",
+   "wiki": "2027 Fijian general election",
    "auto": true
   },
   {
@@ -3204,22 +3204,6 @@
   },
   {
    "k": "election",
-   "t": "Czech regional elections",
-   "w": "Czech Republic",
-   "a": "2028-01-01",
-   "when": "2028",
-   "cc": [
-    "cz"
-   ],
-   "icon": {
-    "cc": "cz"
-   },
-   "level": "regional",
-   "wiki": "2028 Czech regional elections",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Taiwanese legislative election",
    "w": "Taiwan",
    "a": "2028-01-01",
@@ -3236,18 +3220,18 @@
   },
   {
    "k": "election",
-   "t": "Taiwanese presidential election",
-   "w": "Taiwan",
+   "t": "Czech regional elections",
+   "w": "Czech Republic",
    "a": "2028-01-01",
    "when": "2028",
    "cc": [
-    "tw"
+    "cz"
    ],
    "icon": {
-    "cc": "tw"
+    "cc": "cz"
    },
-   "level": "national",
-   "wiki": "2028 Taiwanese presidential election",
+   "level": "regional",
+   "wiki": "2028 Czech regional elections",
    "auto": true
   },
   {
@@ -3264,6 +3248,22 @@
    },
    "level": "regional",
    "wiki": "2028 Lower Austrian state election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Taiwanese presidential election",
+   "w": "Taiwan",
+   "a": "2028-01-01",
+   "when": "2028",
+   "cc": [
+    "tw"
+   ],
+   "icon": {
+    "cc": "tw"
+   },
+   "level": "national",
+   "wiki": "2028 Taiwanese presidential election",
    "auto": true
   },
   {
