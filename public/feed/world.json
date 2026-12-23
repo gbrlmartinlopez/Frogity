@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2026-12-22T19:30:20.821Z",
+ "built": "2026-12-23T00:37:40.252Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -2212,38 +2212,6 @@
   },
   {
    "k": "election",
-   "t": "Kenyan presidential election",
-   "w": "Kenya",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "ke"
-   ],
-   "icon": {
-    "cc": "ke"
-   },
-   "level": "national",
-   "wiki": "2027 Kenyan presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Slovenian presidential election",
-   "w": "Slovenia",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "si"
-   ],
-   "icon": {
-    "cc": "si"
-   },
-   "level": "national",
-   "wiki": "2027 Slovenian presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Papua New Guinean general election",
    "w": "Papua New Guinea",
    "a": "2027-01-01",
@@ -2304,6 +2272,38 @@
    },
    "level": "national",
    "wiki": "2027 Guatemalan legislative election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Kenyan presidential election",
+   "w": "Kenya",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "ke"
+   ],
+   "icon": {
+    "cc": "ke"
+   },
+   "level": "national",
+   "wiki": "2027 Kenyan presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Slovenian presidential election",
+   "w": "Slovenia",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "si"
+   ],
+   "icon": {
+    "cc": "si"
+   },
+   "level": "national",
+   "wiki": "2027 Slovenian presidential election",
    "auto": true
   },
   {
@@ -2500,22 +2500,6 @@
   },
   {
    "k": "election",
-   "t": "Upper Austrian state election",
-   "w": "Austria",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "at"
-   ],
-   "icon": {
-    "cc": "at"
-   },
-   "level": "regional",
-   "wiki": "2027 Upper Austrian state election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Punjab Legislative Assembly election",
    "w": "India",
    "a": "2027-01-01",
@@ -2528,6 +2512,22 @@
    },
    "level": "national",
    "wiki": "2027 Punjab Legislative Assembly election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Upper Austrian state election",
+   "w": "Austria",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "at"
+   ],
+   "icon": {
+    "cc": "at"
+   },
+   "level": "regional",
+   "wiki": "2027 Upper Austrian state election",
    "auto": true
   },
   {
@@ -3044,6 +3044,22 @@
   },
   {
    "k": "election",
+   "t": "Mauritanian parliamentary election",
+   "w": "Mauritania",
+   "a": "2028-01-01",
+   "when": "2028",
+   "cc": [
+    "mr"
+   ],
+   "icon": {
+    "cc": "mr"
+   },
+   "level": "national",
+   "wiki": "Mauritanian parliamentary election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Israeli presidential election",
    "w": "Israel",
    "a": "2028-01-01",
@@ -3088,22 +3104,6 @@
    },
    "level": "national",
    "wiki": "2028 Austrian presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Mauritanian parliamentary election",
-   "w": "Mauritania",
-   "a": "2028-01-01",
-   "when": "2028",
-   "cc": [
-    "mr"
-   ],
-   "icon": {
-    "cc": "mr"
-   },
-   "level": "national",
-   "wiki": "Mauritanian parliamentary election",
    "auto": true
   },
   {
@@ -3204,22 +3204,6 @@
   },
   {
    "k": "election",
-   "t": "Taiwanese legislative election",
-   "w": "Taiwan",
-   "a": "2028-01-01",
-   "when": "2028",
-   "cc": [
-    "tw"
-   ],
-   "icon": {
-    "cc": "tw"
-   },
-   "level": "national",
-   "wiki": "Taiwanese legislative election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Czech regional elections",
    "w": "Czech Republic",
    "a": "2028-01-01",
@@ -3232,6 +3216,22 @@
    },
    "level": "regional",
    "wiki": "2028 Czech regional elections",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Taiwanese legislative election",
+   "w": "Taiwan",
+   "a": "2028-01-01",
+   "when": "2028",
+   "cc": [
+    "tw"
+   ],
+   "icon": {
+    "cc": "tw"
+   },
+   "level": "national",
+   "wiki": "Taiwanese legislative election",
    "auto": true
   },
   {
@@ -3390,6 +3390,38 @@
   },
   {
    "k": "election",
+   "t": "Liberian parliamentary election",
+   "w": "Liberia",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "lr"
+   ],
+   "icon": {
+    "cc": "lr"
+   },
+   "level": "national",
+   "wiki": "Liberian parliamentary election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "South African parliamentary election",
+   "w": "South Africa",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "za"
+   ],
+   "icon": {
+    "cc": "za"
+   },
+   "level": "national",
+   "wiki": "South African parliamentary election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Italian presidential election",
    "w": "Italy",
    "a": "2029-01-01",
@@ -3402,6 +3434,22 @@
    },
    "level": "national",
    "wiki": "2029 Italian presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Pakistani general election",
+   "w": "Pakistan",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "pk"
+   ],
+   "icon": {
+    "cc": "pk"
+   },
+   "level": "national",
+   "wiki": "Pakistani general election",
    "auto": true
   },
   {
@@ -3482,54 +3530,6 @@
    },
    "level": "national",
    "wiki": "46th Canadian federal election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Liberian parliamentary election",
-   "w": "Liberia",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "lr"
-   ],
-   "icon": {
-    "cc": "lr"
-   },
-   "level": "national",
-   "wiki": "Liberian parliamentary election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "South African parliamentary election",
-   "w": "South Africa",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "za"
-   ],
-   "icon": {
-    "cc": "za"
-   },
-   "level": "national",
-   "wiki": "South African parliamentary election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Pakistani general election",
-   "w": "Pakistan",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "pk"
-   ],
-   "icon": {
-    "cc": "pk"
-   },
-   "level": "national",
-   "wiki": "Pakistani general election",
    "auto": true
   },
   {
