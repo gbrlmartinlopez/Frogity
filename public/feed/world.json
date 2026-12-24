@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2026-12-23T19:10:16.501Z",
+ "built": "2026-12-24T00:32:23.272Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -1579,7 +1579,7 @@
    "k": "election",
    "t": "Spanish general election",
    "w": "Spain",
-   "a": "2026-11-29",
+   "a": "2027-05-23",
    "cc": [
     "es"
    ],
@@ -1862,21 +1862,6 @@
    "icon": {
     "cc": "se"
    }
-  },
-  {
-   "k": "election",
-   "t": "Slovak regional elections",
-   "w": "Slovakia",
-   "a": "2026-10-24",
-   "cc": [
-    "sk"
-   ],
-   "icon": {
-    "cc": "sk"
-   },
-   "level": "regional",
-   "wiki": "2026 Slovak regional elections",
-   "auto": true
   },
   {
    "k": "election",
@@ -2775,36 +2760,6 @@
   },
   {
    "k": "election",
-   "t": "Madrilenian regional election",
-   "w": "Spain",
-   "a": "2027-05-23",
-   "cc": [
-    "es"
-   ],
-   "icon": {
-    "cc": "es"
-   },
-   "level": "regional",
-   "wiki": "Madrilenian regional election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Cantabrian regional election",
-   "w": "Spain",
-   "a": "2027-05-23",
-   "cc": [
-    "es"
-   ],
-   "icon": {
-    "cc": "es"
-   },
-   "level": "regional",
-   "wiki": "Cantabrian regional election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Greek parliamentary election",
    "w": "Greece",
    "a": "2027-06-30",
@@ -3205,22 +3160,6 @@
   },
   {
    "k": "election",
-   "t": "Taiwanese legislative election",
-   "w": "Taiwan",
-   "a": "2028-01-01",
-   "when": "2028",
-   "cc": [
-    "tw"
-   ],
-   "icon": {
-    "cc": "tw"
-   },
-   "level": "national",
-   "wiki": "Taiwanese legislative election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Czech regional elections",
    "w": "Czech Republic",
    "a": "2028-01-01",
@@ -3233,6 +3172,22 @@
    },
    "level": "regional",
    "wiki": "2028 Czech regional elections",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Taiwanese legislative election",
+   "w": "Taiwan",
+   "a": "2028-01-01",
+   "when": "2028",
+   "cc": [
+    "tw"
+   ],
+   "icon": {
+    "cc": "tw"
+   },
+   "level": "national",
+   "wiki": "Taiwanese legislative election",
    "auto": true
   },
   {
