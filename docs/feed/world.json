@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2026-12-24T18:58:16.232Z",
+ "built": "2026-12-25T00:28:45.480Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -1865,82 +1865,6 @@
   },
   {
    "k": "election",
-   "t": "Bulgarian presidential election",
-   "w": "Bulgaria",
-   "a": "2026-10-25",
-   "b": "2026-11-01",
-   "cc": [
-    "bg"
-   ],
-   "icon": {
-    "cc": "bg"
-   },
-   "level": "national",
-   "wiki": "2026 Bulgarian presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Brazilian presidential election",
-   "w": "Brazil",
-   "a": "2026-10-25",
-   "cc": [
-    "br"
-   ],
-   "icon": {
-    "cc": "br"
-   },
-   "level": "national",
-   "wiki": "2026 Brazilian presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Brazilian general election",
-   "w": "Brazil",
-   "a": "2026-10-25",
-   "cc": [
-    "br"
-   ],
-   "icon": {
-    "cc": "br"
-   },
-   "level": "national",
-   "wiki": "2026 Brazilian general election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "second round of Brazilian presidential election, 2022",
-   "w": "Brazil",
-   "a": "2026-10-25",
-   "cc": [
-    "br"
-   ],
-   "icon": {
-    "cc": "br"
-   },
-   "level": "national",
-   "wiki": "second round of Brazilian presidential election, 2022",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Serbian parliamentary election",
-   "w": "Serbia",
-   "a": "2026-10-25",
-   "cc": [
-    "rs"
-   ],
-   "icon": {
-    "cc": "rs"
-   },
-   "level": "national",
-   "wiki": "2026 Serbian parliamentary election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Israeli legislative election",
    "w": "Israel",
    "a": "2026-10-27",
@@ -1967,6 +1891,21 @@
    },
    "level": "national",
    "wiki": "2026 Vanuatuan general election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Bulgarian presidential election",
+   "w": "Bulgaria",
+   "a": "2026-11-01",
+   "cc": [
+    "bg"
+   ],
+   "icon": {
+    "cc": "bg"
+   },
+   "level": "national",
+   "wiki": "2026 Bulgarian presidential election",
    "auto": true
   },
   {
@@ -2166,6 +2105,22 @@
   },
   {
    "k": "election",
+   "t": "Serbian presidential election",
+   "w": "Serbia",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "rs"
+   ],
+   "icon": {
+    "cc": "rs"
+   },
+   "level": "national",
+   "wiki": "2027 Serbian presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Papua New Guinean general election",
    "w": "Papua New Guinea",
    "a": "2027-01-01",
@@ -2210,54 +2165,6 @@
    },
    "level": "regional",
    "wiki": "2027 Tyrolean state election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Guatemalan legislative election",
-   "w": "Guatemala",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "gt"
-   ],
-   "icon": {
-    "cc": "gt"
-   },
-   "level": "national",
-   "wiki": "2027 Guatemalan legislative election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Maltese general election",
-   "w": "Malta",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "mt"
-   ],
-   "icon": {
-    "cc": "mt"
-   },
-   "level": "national",
-   "wiki": "2027 Maltese general election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Serbian presidential election",
-   "w": "Serbia",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "rs"
-   ],
-   "icon": {
-    "cc": "rs"
-   },
-   "level": "national",
-   "wiki": "2027 Serbian presidential election",
    "auto": true
   },
   {
@@ -2322,6 +2229,22 @@
    },
    "level": "national",
    "wiki": "2027 Slovenian presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Guatemalan legislative election",
+   "w": "Guatemala",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "gt"
+   ],
+   "icon": {
+    "cc": "gt"
+   },
+   "level": "national",
+   "wiki": "2027 Guatemalan legislative election",
    "auto": true
   },
   {
@@ -2402,6 +2325,22 @@
    },
    "level": "national",
    "wiki": "2027 Nicaraguan presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Maltese general election",
+   "w": "Malta",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "mt"
+   ],
+   "icon": {
+    "cc": "mt"
+   },
+   "level": "national",
+   "wiki": "2027 Maltese general election",
    "auto": true
   },
   {
@@ -3488,6 +3427,22 @@
   },
   {
    "k": "election",
+   "t": "Indian general election",
+   "w": "India",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "in"
+   ],
+   "icon": {
+    "cc": "in"
+   },
+   "level": "national",
+   "wiki": "Indian general election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Thuringian state election",
    "w": "Germany",
    "a": "2029-01-01",
@@ -3564,22 +3519,6 @@
    },
    "level": "national",
    "wiki": "2029 Equatorial Guinean presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Indian general election",
-   "w": "India",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "in"
-   ],
-   "icon": {
-    "cc": "in"
-   },
-   "level": "national",
-   "wiki": "Indian general election",
    "auto": true
   },
   {
