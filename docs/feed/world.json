@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2026-12-26T15:02:50.951Z",
+ "built": "2026-12-26T20:16:19.562Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -2425,22 +2425,6 @@
   },
   {
    "k": "election",
-   "t": "Upper Austrian state election",
-   "w": "Austria",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "at"
-   ],
-   "icon": {
-    "cc": "at"
-   },
-   "level": "regional",
-   "wiki": "2027 Upper Austrian state election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Punjab Legislative Assembly election",
    "w": "India",
    "a": "2027-01-01",
@@ -2453,6 +2437,22 @@
    },
    "level": "national",
    "wiki": "2027 Punjab Legislative Assembly election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Upper Austrian state election",
+   "w": "Austria",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "at"
+   ],
+   "icon": {
+    "cc": "at"
+   },
+   "level": "regional",
+   "wiki": "2027 Upper Austrian state election",
    "auto": true
   },
   {
@@ -3161,22 +3161,6 @@
   },
   {
    "k": "election",
-   "t": "Taiwanese presidential election",
-   "w": "Taiwan",
-   "a": "2028-01-01",
-   "when": "2028",
-   "cc": [
-    "tw"
-   ],
-   "icon": {
-    "cc": "tw"
-   },
-   "level": "national",
-   "wiki": "2028 Taiwanese presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Lower Austrian state election",
    "w": "Austria",
    "a": "2028-01-01",
@@ -3189,6 +3173,22 @@
    },
    "level": "regional",
    "wiki": "2028 Lower Austrian state election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Taiwanese presidential election",
+   "w": "Taiwan",
+   "a": "2028-01-01",
+   "when": "2028",
+   "cc": [
+    "tw"
+   ],
+   "icon": {
+    "cc": "tw"
+   },
+   "level": "national",
+   "wiki": "2028 Taiwanese presidential election",
    "auto": true
   },
   {
@@ -3379,22 +3379,6 @@
   },
   {
    "k": "election",
-   "t": "Saxony state election",
-   "w": "Germany",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "de"
-   ],
-   "icon": {
-    "cc": "de"
-   },
-   "level": "regional",
-   "wiki": "2029 Saxony state election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Austrian legislative election",
    "w": "Austria",
    "a": "2029-01-01",
@@ -3455,6 +3439,22 @@
    },
    "level": "regional",
    "wiki": "2029 Thuringian state election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Saxony state election",
+   "w": "Germany",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "de"
+   ],
+   "icon": {
+    "cc": "de"
+   },
+   "level": "regional",
+   "wiki": "2029 Saxony state election",
    "auto": true
   },
   {
