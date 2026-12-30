@@ -21,15 +21,20 @@ setTimeout(() => {
 
 (async () => {
   const apk = 'android/app/build/outputs/apk/debug/' + fs.readdirSync('android/app/build/outputs/apk/debug').find((f) => f.endsWith('.apk'));
+  console.log('…  install');
   sh(`adb install -r -g "${apk}"`);
   sh('adb shell settings put system font_scale 1.3');
+  console.log('…  devices');
   const [device] = await _android.devices();
   const open = async () => {
     sh(`adb shell am start -n ${PKG}/.MainActivity`);
+    console.log('…  web view');
     const wv = await device.webView({ pkg: PKG }, { timeout: 60000 });
+    console.log('…  page');
     const page = await wv.page();
     page.setDefaultTimeout(30000);
     await page.waitForFunction(() => !!window.__app, null, { timeout: 60000 });
+    console.log('…  ready');
     return page;
   };
   const step = async (name, f) => {
@@ -41,7 +46,14 @@ setTimeout(() => {
       shot('fail-' + name.replace(/\W+/g, '-'));
     }
   };
+  const early = setTimeout(() => {
+    console.log('STOPPED: the app could not be reached in 3 minutes');
+    shot('stopped');
+    console.log(sh('adb logcat -d -t 500').slice(-25000));
+    process.exit(1);
+  }, 180000);
   let page = await open();
+  clearTimeout(early);
   const logs = [];
   const listenLogs = (p) => p.on('console', (m) => /warn|error/.test(m.type()) && logs.push(m.text().slice(0, 300)));
   listenLogs(page);
