@@ -8,7 +8,8 @@ export default defineConfig({
     baseURL: 'http://localhost:5174',
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH || undefined,
-      args: ['--no-sandbox', ...(process.env.CR_ARGS ?? '').split(' ').filter(Boolean)],
+      // (letters as a phone draws them, not rounded to whole dots)
+      args: ['--no-sandbox', '--font-render-hinting=none', ...(process.env.CR_ARGS ?? '').split(' ').filter(Boolean)],
     },
   },
   webServer: [
