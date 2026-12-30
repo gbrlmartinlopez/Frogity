@@ -53,7 +53,7 @@ setTimeout(() => {
   const step = async (name, f) => {
     console.log(`…  ${name}  ${new Date().toISOString().slice(14, 19)}`);
     try {
-      await Promise.race([f(), sleep(150000).then(() => Promise.reject(new Error('took more than 150 s')))]);
+      await Promise.race([f(), sleep(180000).then(() => Promise.reject(new Error('took more than 180 s')))]);
     } catch (e) {
       say(false, name, String(e).slice(0, 500).replace(/\n/g, ' '));
       shot('fail-' + name.replace(/\W+/g, '-'));
@@ -137,7 +137,9 @@ setTimeout(() => {
     await big.waitFor();
     const t0 = await page.evaluate(() => performance.now());
     if (!/Pau/.test(await big.getAttribute('aria-label'))) await big.evaluate((e) => e.click());
-    await sleep(25000);
+    // (the first time of all, on an emulator that is still settling, can take a while: how long is in the line below)
+    for (let i = 0; i < 50 && !(await page.evaluate(() => window.__log.length)); i++) await sleep(1000);
+    await sleep(15000);
     const log = await page.evaluate(() => window.__log);
     const nat = log.filter((x) => x[0] === 'natural');
     const ph = log.filter((x) => x[0] === 'PHONE');

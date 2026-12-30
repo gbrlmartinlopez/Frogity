@@ -481,6 +481,9 @@ export class NeuralEngine {
     this.nat = { p, name, sid: speaker ? cfg.speaker_id_map?.[speaker] ?? 0 : 0, scales: [cfg.inference.noise_scale, cfg.inference.length_scale, cfg.inference.noise_w], rate: cfg.audio.sample_rate };
     // the first piece of all is slower than the rest (memory); the second says how fast this phone is
     await this.natSay('Ready.', 1);
+    // measured before with this voice: not again (what is read from now on keeps the figure right), so it speaks sooner
+    const known = localStorage.getItem('voice:rtf-of') === voice ? Number(localStorage.getItem('voice:rtf')) : 0;
+    if (known > 0) return { rtf: known };
     const r = await this.natSay('The quick brown fox jumps over the lazy dog, and then it sleeps.', 1);
     return { rtf: Math.max(0.02, (r.ms ?? 0) / 1000 / (r.samples.length / r.rate)) };
   }
@@ -494,10 +497,22 @@ export class NeuralEngine {
       const { ids } = await this.call<{ ids: number[] }>({ type: 'phon', text });
       if (gen !== this.natGen) throw new Error('stopped');
       const r = await n.p.run({ name: n.name, ids, sid: n.sid, scales: [n.scales[0], n.scales[1] / rate, n.scales[2]] });
-      return { samples: pcmOf(r.pcm), rate: n.rate, ms: performance.now() - t0 };
+      const out = { samples: pcmOf(r.pcm), rate: n.rate, ms: performance.now() - t0 };
+      const secs = out.samples.length / out.rate;
+      if (this.voice && this.rtf && secs > 1.5) this.keepRtf(this.voice, this.rtf * 0.7 + (out.ms / 1000 / secs) * 0.3);
+      return out;
     });
     this.natLast = job.catch(() => {});
     return job;
+  }
+  private keepRtf(voice: VoiceId, rtf: number) {
+    this.rtf = rtf;
+    try {
+      localStorage.setItem('voice:rtf', rtf.toFixed(3));
+      localStorage.setItem('voice:rtf-of', voice);
+    } catch {
+      /* private mode */
+    }
   }
   isReady(voice: VoiceId) {
     return this.voice === voice;
@@ -510,12 +525,7 @@ export class NeuralEngine {
       const nat = await nativeVoice();
       const r = nat ? await this.initNative(nat, voice) : await this.call<{ rtf: number }>({ type: 'init', voice });
       this.voice = voice;
-      this.rtf = r.rtf;
-      try {
-        localStorage.setItem('voice:rtf', r.rtf.toFixed(3));
-      } catch {
-        /* private mode */
-      }
+      this.keepRtf(voice, r.rtf);
       console.debug(`[studio] ${voice} ready · ${nat ? 'phone' : 'page'} engine · rtf ${r.rtf.toFixed(2)}`);
     })();
     this.loading = { voice, p };
