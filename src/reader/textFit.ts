@@ -10,7 +10,7 @@ interface Item {
 }
 
 /** The page's fonts reach the browser when the page is drawn; one that has not come after a while is done without. */
-function fontReady(page: PDFPageProxy, name: string, ms = 4000): Promise<string | null> {
+function fontReady(page: PDFPageProxy, name: string, ms = 20000): Promise<string | null> {
   return new Promise((res) => {
     const t = setTimeout(() => res(null), ms);
     try {
@@ -109,8 +109,9 @@ async function drawnWidths(page: PDFPageProxy, alive: () => boolean): Promise<Ma
   const out = new Map<string, Map<string, number>>();
   const ops = () => [...((page as unknown as { _intentStates?: Map<string, { operatorList?: Ops | null }> })._intentStates?.values() ?? [])].map((x) => x.operatorList).find((x) => x?.lastChunk);
   let list = ops();
-  for (let k = 0; !list && k < 25 && alive(); k++) {
-    await new Promise((r) => setTimeout(r, 120));
+  // (a slow phone, or a page full of pictures, can take a good while to draw)
+  for (let k = 0; !list && k < 100 && alive(); k++) {
+    await new Promise((r) => setTimeout(r, k < 25 ? 120 : 300));
     list = ops();
   }
   if (!list) return out;

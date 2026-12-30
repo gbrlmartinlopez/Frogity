@@ -29,7 +29,13 @@ setTimeout(() => {
   const open = async () => {
     sh(`adb shell am start -n ${PKG}/.MainActivity`);
     console.log('…  web view');
-    const wv = await device.webView({ pkg: PKG }, { timeout: 60000 });
+    let wv;
+    for (let i = 0; !wv && i < 60; i++) {
+      await sleep(1000);
+      const pid = Number(sh(`adb shell pidof ${PKG} || true`).trim().split(' ')[0]);
+      wv = device.webViews().find((w) => w.pkg() === PKG && w.pid() === pid);
+    }
+    if (!wv) throw new Error('no web view');
     console.log('…  page');
     const page = await wv.page();
     page.setDefaultTimeout(30000);
@@ -61,7 +67,7 @@ setTimeout(() => {
     const { store, db } = window.__app;
     await db.put('kv', 'tour', 'done');
     await db.put('kv', 'saves:intro', true);
-    await db.put('kv', 'lq-intro', true);
+    await db.put('kv', 'tip:liquid', 1);
     await store.updateSettings({ onboarded: true, name: 'Ana', lang: 'es', readLangs: ['es', 'en'], dlDicts: false, dlVoices: false, defaultPdfMode: 'page', voiceByLang: { es: 'neural:es_ES-davefx-medium', en: 'neural:en_US-ryan-medium' } });
   });
 

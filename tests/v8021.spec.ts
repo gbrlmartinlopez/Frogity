@@ -16,7 +16,7 @@ const start = async (page, extra = {}) => {
     const db = await import('/src/lib/db.ts');
     await db.put('kv', 'tour', 'done');
     await db.put('kv', 'saves:intro', true);
-    await db.put('kv', 'lq-intro', true);
+    await db.put('kv', 'tip:liquid', 1);
     await db.put('kv', 'seen:version', (await import('/src/lib/config.ts')).APP_VERSION);
     await s.updateSettings({ onboarded: true, name: 'Ana', readLangs: ['en'], dlDicts: false, dlVoices: false, voiceByLang: { es: 'phone', en: 'phone', fr: 'phone' }, ...x });
   }, extra);
@@ -238,4 +238,22 @@ test('no em dashes in the interface', async ({ page }) => {
     return out;
   });
   expect(bad).toEqual([]);
+});
+
+test('the voice engine is reached through a plugin that, like Capacitor’s, answers to any name at all', async ({ page }) => {
+  await page.addInitScript(() => {
+    const names = ['es_ES-davefx-medium.onnx', 'es_ES-davefx-medium.onnx.json', 'piper_phonemize.wasm', 'piper_phonemize.data'];
+    const own = {
+      info: async () => ({ available: true, why: '', threads: 4, dir: '/x', files: names.map((name) => ({ name, size: 5_000_000 })) }),
+      addListener: async () => ({ remove() {} }),
+    };
+    // (`then` included: never settled, as in a plugin on the phone)
+    window.__voicePlugin = new Proxy(own, { get: (t, k) => t[k] ?? (() => new Promise(() => {})) });
+  });
+  await start(page);
+  const stored = await page.evaluate(async () => {
+    const n = await import('/src/lib/neural.ts');
+    return Promise.race([n.neuralStored(), new Promise((r) => setTimeout(() => r('no answer'), 5000))]);
+  });
+  expect(stored).toContain('es_ES-davefx-medium');
 });

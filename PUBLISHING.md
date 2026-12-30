@@ -59,10 +59,10 @@ Do not claim things the app doesn't do, don't mention other apps/brands in the d
 
 - **Privacy policy** – required, public URL, and it must also be reachable inside the app (done: Settings → About). Start from `PRIVACY.md`; host it on GitHub Pages or any site.
 - **Data safety form** – conservative answers for this app *(verify wording in the form)*:
-  - *Does the app collect or share user data?* **Yes, optionally**: (a) words you look up are sent to Wikipedia/Wiktionary/dictionaryapi.dev; (b) web links you save are fetched; (c) if you turn on *Ask*, your question and short excerpts of the open document go to Pollinations; (d) searches in *Find free books* go to Project Gutenberg / Internet Archive / arXiv / Google Books / Open Library; (e) a studio voice, if downloaded, comes from Hugging Face and jsDelivr. Declare **User content / App activity (search terms)** as *shared with third parties*, **optional**, **encrypted in transit**, not used for advertising.
+  - *Does the app collect or share user data?* **Yes, optionally**: (a) words you look up are sent to Wikipedia/Wiktionary/dictionaryapi.dev; (b) web links you save are fetched; (c) *Froggy* answers on the phone; only if you add your own AI key do your question and short excerpts go to that service (Google Gemini or Groq); (d) searches in *Find free books* go to Project Gutenberg / Internet Archive / arXiv / Google Books / Open Library; (e) a studio voice, if downloaded, comes from Hugging Face and jsDelivr. Declare **User content / App activity (search terms)** as *shared with third parties*, **optional**, **encrypted in transit**, not used for advertising.
   - Library, reading history, notes: **stored on device only** – not collected.
   - Data deletion: nothing is stored on your servers; uninstalling removes local data.
-- **Generative AI / AI-generated content policy** – the *Ask* feature produces AI output. Play requires a way for users to **report offensive AI content inside the app** (done: *Report this answer* → opens an email to `SUPPORT_EMAIL`; make sure that mailbox exists and is monitored) and that outputs follow Play's content rules. Mention the AI feature in your listing and content-rating answers.
+- **Generative AI / AI-generated content policy** – *Froggy* can use an AI service when the reader adds their own key. Play requires a way for users to **report offensive AI content inside the app** (done: *Report this answer* → opens an email to `SUPPORT_EMAIL`; make sure that mailbox exists and is monitored) and that outputs follow Play's content rules. Mention the AI feature in your listing and content-rating answers.
 - **Content rating (IARC questionnaire)** – answer honestly: no violence/sex etc. by the app itself, but users can open web pages and chat with AI, which can raise the rating. Expect "Everyone" or "Teen".
 - **Target audience** – choose **18+ or 13+**, not "children". Selecting children triggers the Families policy (no third-party network calls etc.).
 - **Ads** – "No ads". **Government app / news / health / financial** – no.
@@ -125,7 +125,7 @@ Do not claim things the app doesn't do, don't mention other apps/brands in the d
 | Question | Answer |
 |---|---|
 | Collects or shares user data? | **Yes** (optional features only) |
-| Data types | **App activity → in-app search history** (words looked up, book searches) and **User-generated content → other** (question + short excerpts when *Ask* is on). Shared with third parties, **optional**, encrypted in transit, **not** used for ads, **not** required to use the app. |
+| Data types | **App activity → in-app search history** (words looked up, book searches) and **User-generated content → other** (question + short excerpts, only with an AI key you add yourself). Shared with third parties, **optional**, encrypted in transit, **not** used for ads, **not** required to use the app. |
 | Stored on device only (not "collected") | library, reading history, streaks and freeze days, notes/highlights, saved form details and signature, settings |
 | Notifications | the permission only creates notifications on the phone; no data collected |
 | Feedback email | sent by the user from their own email app; not collected by the app |

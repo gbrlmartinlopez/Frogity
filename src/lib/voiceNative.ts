@@ -19,9 +19,27 @@ export interface VoicePlugin {
   addListener(event: 'progress', cb: (e: { key: string; got: number }) => void): Promise<PluginListenerHandle>;
 }
 
+/**
+ * A plugin's own object answers to every name, `then` included: given back by an async function it is taken for a promise, its "then" is
+ * asked of the phone, and nobody ever answers. So only the methods are passed around, on a plain object.
+ */
+const plain = (p: VoicePlugin): VoicePlugin => ({
+  info: () => p.info(),
+  download: (o) => p.download(o),
+  stopDownload: (o) => p.stopDownload(o),
+  put: (o) => p.put(o),
+  remove: (o) => p.remove(o),
+  load: (o) => p.load(o),
+  run: (o) => p.run(o),
+  unload: () => p.unload(),
+  addListener: (e, cb) => p.addListener(e, cb),
+});
 const real = isNative ? registerPlugin<VoicePlugin>('Voice') : null;
 /** (tests put a stand-in here) */
-const plugin = (): VoicePlugin | null => real ?? (import.meta.env.DEV ? (window as unknown as { __voicePlugin?: VoicePlugin }).__voicePlugin ?? null : null);
+const plugin = (): VoicePlugin | null => {
+  const p = real ?? (import.meta.env.DEV ? (window as unknown as { __voicePlugin?: VoicePlugin }).__voicePlugin ?? null : null);
+  return p && plain(p);
+};
 
 let asked: Promise<VoicePlugin | null> | null = null;
 /** The phone's own engine, or null where there is none. */
@@ -30,7 +48,12 @@ export function nativeVoice(): Promise<VoicePlugin | null> {
     const p = plugin();
     if (!p) return null;
     try {
-      const i = await p.info();
+      const i = await Promise.race([p.info(), new Promise<null>((r) => setTimeout(() => r(null), 20000))]);
+      if (!i) {
+        asked = null; // no answer this time: the page's own engine for now, and asked again next time
+        console.warn('[voice] the phone did not answer');
+        return null;
+      }
       if (!i.available) console.warn('[voice] the phone’s engine is not available:', i.why);
       return i.available ? p : null;
     } catch (e) {

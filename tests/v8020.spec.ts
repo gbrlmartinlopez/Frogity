@@ -28,7 +28,7 @@ const fresh = async (page) => {
     const db = await import('/src/lib/db.ts');
     await db.put('kv', 'tour', 'done');
     await db.put('kv', 'saves:intro', true);
-    await db.put('kv', 'lq-intro', true);
+    await db.put('kv', 'tip:liquid', 1);
     await s.updateSettings({ readLangs: ['es', 'en'], dlDicts: false, dlVoices: false, voiceByLang: { es: 'phone', en: 'phone' } });
   });
   await page.reload();
@@ -53,7 +53,7 @@ test('original pages: every word is marked where it is printed, and looked up as
   await page.locator('.textLayer span').first().waitFor({ timeout: 20000 });
   // the canvas under each word is asked where the ink is: a marked word starts and ends beside ink and has a gap on both sides
   await expect.poll(() => page.evaluate(() => document.querySelectorAll('.textLayer span > i').length), { timeout: 15000 }).toBeGreaterThan(10);
-  const off = await page.evaluate(() => {
+  const where = () => page.evaluate(() => {
     const tl = document.querySelector('.textLayer');
     const cv = tl.parentElement.querySelector('canvas:not(.pv)');
     const cr = cv.getBoundingClientRect();
@@ -84,8 +84,9 @@ test('original pages: every word is marked where it is printed, and looked up as
       }
     return { n, bad };
   });
-  expect(off.n).toBeGreaterThan(60);
-  expect(off.bad).toBeLessThanOrEqual(1);
+  // (asked again while the picture of the page is still being drawn)
+  await expect.poll(async () => (await where()).n, { timeout: 15000 }).toBeGreaterThan(60);
+  await expect.poll(async () => (await where()).bad, { timeout: 15000 }).toBeLessThanOrEqual(1);
   const tip = page.getByRole('button', { name: 'Entendido' });
   if (await tip.isVisible().catch(() => false)) await tip.click();
   await expect(tip).toHaveCount(0);
