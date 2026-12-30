@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2026-12-30T06:52:35.570Z",
+ "built": "2026-12-30T16:21:47.854Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -2410,22 +2410,6 @@
   },
   {
    "k": "election",
-   "t": "Punjab Legislative Assembly election",
-   "w": "India",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "in"
-   ],
-   "icon": {
-    "cc": "in"
-   },
-   "level": "national",
-   "wiki": "2027 Punjab Legislative Assembly election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Upper Austrian state election",
    "w": "Austria",
    "a": "2027-01-01",
@@ -2438,6 +2422,22 @@
    },
    "level": "regional",
    "wiki": "2027 Upper Austrian state election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Punjab Legislative Assembly election",
+   "w": "India",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "in"
+   ],
+   "icon": {
+    "cc": "in"
+   },
+   "level": "national",
+   "wiki": "2027 Punjab Legislative Assembly election",
    "auto": true
   },
   {
@@ -3114,22 +3114,6 @@
   },
   {
    "k": "election",
-   "t": "Czech regional elections",
-   "w": "Czech Republic",
-   "a": "2028-01-01",
-   "when": "2028",
-   "cc": [
-    "cz"
-   ],
-   "icon": {
-    "cc": "cz"
-   },
-   "level": "regional",
-   "wiki": "2028 Czech regional elections",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Taiwanese legislative election",
    "w": "Taiwan",
    "a": "2028-01-01",
@@ -3146,18 +3130,18 @@
   },
   {
    "k": "election",
-   "t": "Lower Austrian state election",
-   "w": "Austria",
+   "t": "Czech regional elections",
+   "w": "Czech Republic",
    "a": "2028-01-01",
    "when": "2028",
    "cc": [
-    "at"
+    "cz"
    ],
    "icon": {
-    "cc": "at"
+    "cc": "cz"
    },
    "level": "regional",
-   "wiki": "2028 Lower Austrian state election",
+   "wiki": "2028 Czech regional elections",
    "auto": true
   },
   {
@@ -3174,6 +3158,22 @@
    },
    "level": "national",
    "wiki": "2028 Taiwanese presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Lower Austrian state election",
+   "w": "Austria",
+   "a": "2028-01-01",
+   "when": "2028",
+   "cc": [
+    "at"
+   ],
+   "icon": {
+    "cc": "at"
+   },
+   "level": "regional",
+   "wiki": "2028 Lower Austrian state election",
    "auto": true
   },
   {
