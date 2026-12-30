@@ -12,6 +12,13 @@ let bad = 0;
 const say = (ok, what, more = '') => (ok || bad++, console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${more ? '  ·  ' + more : ''}`));
 
 const shot = (n) => sh(`adb exec-out screencap -p > ${OUT}/${n}.png`);
+setTimeout(() => {
+  console.log('STOPPED: 14 minutes');
+  shot('stopped');
+  console.log(sh('adb logcat -d -t 400').slice(-20000));
+  process.exit(1);
+}, 14 * 60000).unref();
+
 (async () => {
   const apk = 'android/app/build/outputs/apk/debug/' + fs.readdirSync('android/app/build/outputs/apk/debug').find((f) => f.endsWith('.apk'));
   sh(`adb install -r -g "${apk}"`);
@@ -26,8 +33,9 @@ const shot = (n) => sh(`adb exec-out screencap -p > ${OUT}/${n}.png`);
     return page;
   };
   const step = async (name, f) => {
+    console.log(`…  ${name}  ${new Date().toISOString().slice(14, 19)}`);
     try {
-      await f();
+      await Promise.race([f(), sleep(150000).then(() => Promise.reject(new Error('took more than 150 s')))]);
     } catch (e) {
       say(false, name, String(e).slice(0, 500).replace(/\n/g, ' '));
       shot('fail-' + name.replace(/\W+/g, '-'));

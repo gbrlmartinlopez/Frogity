@@ -9,7 +9,7 @@ export const PLAY_URL = 'https://play.google.com/store/apps/details?id=app.frogi
  * The first address that answers is used; a copy ships inside the app as a last resort.
  */
 export const FEED_URLS = [
-  'https://gbrlmartinlopez-08080808.github.io/frogity/feed/daily.json',
-  'https://raw.githubusercontent.com/gbrlmartinlopez-08080808/frogity/main/docs/feed/daily.json',
+  'https://gbrlmartinlopez.github.io/Frogity/feed/daily.json',
+  'https://raw.githubusercontent.com/gbrlmartinlopez/Frogity/main/docs/feed/daily.json',
   // the branch the feed is kept on while the app is developed there (a copy on main is used once it is merged)
 ];

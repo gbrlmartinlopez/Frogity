@@ -1,0 +1,43 @@
+Frogity es un lector de PDF, un lector de libros electrónicos y una app para leer en voz alta, todo en uno, gratis, sin anuncios y sin cuenta. Abre lo que ya tienes, léelo cómodamente en el móvil o escúchalo. Tu biblioteca se queda en tu dispositivo y funciona sin conexión.
+
+LEE CUALQUIER ARCHIVO
+• Lector de PDF para libros, apuntes, artículos y escaneos
+• Lector de EPUB para libros electrónicos
+• Documentos de Word y OpenDocument, Markdown y texto
+• Páginas web guardadas como artículos limpios
+• Hojas de cálculo, presentaciones y fotos
+• Archivos ZIM, como copias de Wikipedia sin conexión
+
+MODO LÍQUIDO: PDF QUE CABEN EN TU MÓVIL
+Se acabó ampliar y arrastrar. El modo líquido convierte una página fija de PDF en una sola columna limpia, con el tamaño de letra que te guste. Títulos, tablas, figuras y ecuaciones siguen en su sitio, y la página original está siempre a un toque.
+
+ESCUCHA: TEXTO A VOZ CON VOCES NATURALES
+Convierte un libro, un artículo o un PDF en algo que puedes oír. Las voces naturales en español, inglés, francés, alemán, italiano y portugués se generan en tu móvil: una vez descargadas, funcionan sin internet. Cada frase se marca al leerla. Sigue sonando con la pantalla apagada, con controles en la pantalla de bloqueo, velocidad y temporizador para dormir.
+
+DICCIONARIO Y TRADUCCIÓN
+Mantén pulsada una palabra para ver su significado, su origen y su traducción. Los diccionarios se pueden descargar y usar sin conexión. Una forma como «vinieron» o «went» te lleva a su palabra base y a lo que significa. Ideal para estudiar y para leer en otro idioma.
+
+PREGUNTA A FROGGY
+Pregunta sobre lo que estás leyendo: un resumen, las ideas clave, palabras difíciles, tarjetas o un cuestionario. Froggy responde con frases de tu propio texto, en tu móvil y sin conexión. Si quieres respuestas más libres, puedes añadir tu propia clave de IA. Es opcional.
+
+UN HÁBITO DE LECTURA QUE PERDONA
+Elige una meta diaria en minutos y crea tu racha de lectura. Un día de pausa la protege cuando la vida se complica. Las estadísticas, un pequeño globo que se llena de luz y los widgets muestran cuánto has avanzado.
+
+LIBROS GRATIS Y LECTURA DIARIA
+Encuentra libros de dominio público, noticias y artículos dentro de la app. ¿Tienes poca conexión? Guarda la lectura del día en unos pocos megas y léela después, sin conexión.
+
+RELLENA Y FIRMA FORMULARIOS PDF
+Frogity ordena los campos del formulario, rellena los datos que guardaste y te deja firmar con el dedo. Después, exporta o comparte el PDF terminado.
+
+A TU GUSTO
+• Temas claros y oscuros, fuentes, tamaño y espaciado
+• Subrayados, notas y marcadores
+• Carpetas, portadas y búsqueda
+• Escáner de documentos con reconocimiento de texto en tu móvil
+• Convierte documentos a PDF, texto o Markdown
+• Copias de seguridad que guardas tú
+
+PRIVADA POR DISEÑO
+Sin anuncios. Sin cuenta. Sin rastreo. No subimos nada de lo que lees. La app solo se conecta para cosas como buscar palabras, las noticias, los enlaces que guardas y las descargas. La política de privacidad completa está dentro de la app, en Ajustes.
+
+Frogity la hace un pequeño desarrollador independiente. Cuéntanos qué te gustaría desde Ajustes o escribe a aeroxlabs@gmail.com.

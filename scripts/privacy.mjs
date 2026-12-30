@@ -1,5 +1,5 @@
-// PRIVACY.md → site/privacy.html, published at https://frogity-site.vercel.app/privacy (the Play Console privacy-policy URL).
-// The old GitHub Pages copy (docs/privacy.html) only forwards there.
+// PRIVACY.md → site/privacy.html (https://frogity-site.vercel.app/privacy) and docs/privacy.html (GitHub Pages, once on main):
+// the same full page in both places, so the policy can always be read at one of them.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { marked } from 'marked';
 
@@ -21,5 +21,5 @@ ${marked.parse(md)}
 </body></html>`;
 writeFileSync(new URL('../site/privacy.html', import.meta.url), html);
 mkdirSync(new URL('../docs/', import.meta.url), { recursive: true });
-writeFileSync(new URL('../docs/privacy.html', import.meta.url), forward('https://frogity-site.vercel.app/privacy'));
-console.log('wrote site/privacy.html (and the forward in docs/privacy.html)');
+writeFileSync(new URL('../docs/privacy.html', import.meta.url), html.replace(/<p><a href="\/">.*?<\/p>\n/, ''));
+console.log('wrote site/privacy.html and docs/privacy.html');

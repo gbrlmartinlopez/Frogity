@@ -1,0 +1,4 @@
+en-US:
+Free PDF & ebook reader with natural text to speech. Offline, no ads.
+es-ES:
+Lector de PDF y libros gratis, con voz natural. Sin conexión ni anuncios.

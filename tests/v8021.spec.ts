@@ -124,6 +124,7 @@ test('the goal counts what was read, and one minute is one minute everywhere', a
   await expect(page.locator('.streak-strip')).toContainText('1 min read · 14 to go');
   await page.locator('.streak-strip .t').click();
   await expect(page.locator('.bubble-line')).toContainText('1/15');
+  await page.locator('.streak-sheet, [role=dialog]').getByRole('button', { name: 'more', exact: true }).click();
   const tiles = page.locator('.tile');
   await expect(tiles.filter({ hasText: /^\s*read/i }).first()).toContainText('1 min today');
   await expect(tiles.filter({ hasText: /listened/i }).first()).toContainText('under a minute today');

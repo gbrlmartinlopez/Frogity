@@ -45,14 +45,17 @@ const T: Record<string, [string, string, string]> = {
   outOf: ['of', 'de', 'sur'],
   where: ['Elsewhere the text also says:', 'En otro lugar el texto también dice:', 'Ailleurs, le texte dit aussi :'],
   about: ['This passage is about', 'Este pasaje trata de', 'Ce passage parle de'],
+  next: ['To go further, look for more on:', 'Para seguir, busca más sobre:', 'Pour aller plus loin, cherche du côté de :'],
+  ahead: ['What the text says about what may come:', 'Lo que dice el texto sobre lo que puede venir:', 'Ce que dit le texte sur la suite :'],
+  sides: ['Who says what in the text:', 'Quién dice qué en el texto:', 'Qui dit quoi dans le texte :'],
   noTr: ['I cannot translate whole sentences on the phone. These are its words, one by one:', 'No puedo traducir frases enteras en el móvil. Estas son sus palabras, una a una:', 'Je ne peux pas traduire de phrases entières sur le téléphone. Voici ses mots, un par un :'],
 };
 const t = (k: string) => T[k][L()];
 
 const STOP = new Set(
-  ('the a an and or of to in on for with is are was were be been it this that these those as at by from into about what which who whom how why when where does do did can could should would you your i we they he she his her their our not no yes but if so than then there here also very just more most some any all each other such only own same too will may might must shall have has had having its him them me my us upon out up down over again one said say says went come came like now still even much many well however never ever always often perhaps yes till until yet though because while again another both few less least ' +
-    'el la los las un una unos unas de del al y o u en con por para como que se su sus es son fue ser esta este esto estos estas eso ese esa pero mas más muy ya no si sí lo le les me te nos qué cuál cuáles cómo cuándo dónde quién era eran había han ha hay sin sobre entre cuando donde también porque todo todos toda todas otro otra otros ella ellos él yo tú usted mi mis tu tus nada algo así dijo aquel aquella desde hasta cada estaba tenía ' +
-    'le la les des du un une et ou en dans sur avec pour par que qui est sont était être ce cette ces mais plus très ne pas se sa ses son leur leurs nous vous il elle ils elles quoi comment pourquoi quand où au aux on lui tout tous toute toutes avait ont été sans comme si dit même fait bien ' +
+  ('the a an and or of to in on for with is are was were be been it this that these those as at by from into about what which who whom how why when where does do did can could should would you your i we they he she his her their our not no yes but if so than then there here also very just more most some any all each other such only own same too will may might must shall have has had having its him them me my us upon out up down over again one said say says went come came like now still even much many well however never ever always often perhaps yes till until yet though because while again another both few less least himself herself itself themselves myself yourself something nothing anything everything thing things asked replied told tell shall let got get make made know knew think thought see saw look looked quite rather enough every cannot ' +
+    'el la los las un una unos unas de del al y o u en con por para como que se su sus es son fue ser esta este esto estos estas eso ese esa pero mas más muy ya no si sí lo le les me te nos qué cuál cuáles cómo cuándo dónde quién era eran había han ha hay sin sobre entre cuando donde también porque todo todos toda todas otro otra otros ella ellos él yo tú usted mi mis tu tus nada algo así dijo vuestra vuestro vuestras vuestros quien quienes aquel aquella desde hasta cada estaba tenía don doña respondió dije aunque pues tan tanto allí aquí ahora luego entonces después antes siempre nunca mismo misma ser estar haber hacer hace hizo puede podía cosa cosas dicho porque donde mucho mucha muchos poco tal cual ' +
+    'le la les des du un une et ou en dans sur avec pour par que qui est sont était être ce cette ces mais plus très ne pas se sa ses son leur leurs nous vous il elle ils elles quoi comment pourquoi quand où au aux on lui tout tous toute toutes avait ont été sans comme si dit même fait bien alors puis encore toujours jamais rien chose choses peut faire avoir aussi cet moi toi lui-même celui celle répondit demanda ' +
     'der die das und oder ein eine ist sind war nicht mit von zu auf für als auch aber wie was wer wo wann warum im den dem des sich es er sie wir ihr ich noch nur so aus bei nach').split(' '),
 );
 const fold = (w: string) => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -61,7 +64,9 @@ const stem = (w: string) => {
   return f.replace(/(ations?|aciones|acion|iones|ion|ments?|mente|ings?|ies|ied|ed|es|s)$/u, (m) => (f.length - m.length >= 3 ? '' : m));
 };
 const words = (s: string) => s.match(/[\p{L}][\p{L}\p{N}'’-]*[\p{L}\p{N}]|[\p{L}\p{N}]{2,}/gu) ?? [];
-const content = (s: string) => words(s).filter((w) => w.length > 2 && !STOP.has(w.toLowerCase())).map(stem);
+/** "don’t", "it’s", "l’homme", "Darcy’s": the word itself, or nothing */
+const bare = (w: string) => w.replace(/^(?:[ldjmtscn]|qu)['’](?=\p{L}{2})/iu, '').replace(/['’](?:s|t|m|re|ve|ll|d)$/i, (x) => (/^['’]s$/i.test(x) ? '' : '\u0000'));
+const content = (s: string) => words(s).map(bare).filter((w) => w.length > 2 && !w.includes('\u0000') && !/^\d+$/.test(w) && !STOP.has(w.toLowerCase())).map(stem);
 
 const NOISE = /©|\bISBN\b|all rights reserved|todos los derechos|tous droits|project gutenberg|https?:|www\.|\.{4,}|_{4,}|@\w+\.|^\s*(?:fig(?:ure|ura)?|table|tabla|tableau)\b[\s.]*\d/i;
 const ABBR = /(?:\b(?:Mr|Mrs|Ms|Dr|St|Prof|Sr|Sra|Srta|Dra|Mme|Mlle|vs|etc|cf|al|e\.g|i\.e|p|pp|vol|no|fig|ch|cap|pág|núm|[A-Z]))\.$/;
@@ -118,8 +123,8 @@ function read(text: string): Doc {
   const onlyFirst = new Map<string, boolean>();
   const faces = new Map<string, Map<string, number>>();
   for (const s of all)
-    for (const w of words(s)) {
-      if (w.length < 3 || STOP.has(w.toLowerCase())) continue;
+    for (const w of words(s).map(bare)) {
+      if (w.length < 3 || w.includes('\u0000') || STOP.has(w.toLowerCase())) continue;
       const m = faces.get(stem(w)) ?? new Map<string, number>();
       // (a capital only counts when the word is written so in the middle of sentences)
       const f = s.startsWith(w) ? w.toLowerCase() : w;
@@ -195,7 +200,7 @@ async function hardWords(text: string, lang: string, n: number): Promise<{ w: st
   for (const e of seen.values()) {
     const c = await commonness(e.w, lang);
     // rare in general, but really used here (a word outside the list and used once is more likely a slip of the scan)
-    if (c > 6500 && (c < 48_000 || e.k > 1 || text.length < 4000)) rare.push({ w: e.w, at: e.at, s: Math.log(c) + Math.log(1 + e.k) * 1.6 });
+    if (c > 8500 && !(lang === 'en' && /ly$/.test(e.w)) && !/mente$|[^m]ment$/.test(e.w) && (c < 48_000 || e.k > 1 || text.length < 4000)) rare.push({ w: e.w, at: e.at, s: Math.log(c) + Math.log(1 + e.k) * 1.6 });
   }
   rare.sort((a, b) => b.s - a.s);
   const out: { w: string; base?: string; def: string; at: string }[] = [];
@@ -206,7 +211,7 @@ async function hardWords(text: string, lang: string, n: number): Promise<{ w: st
     if (!m || !m.defs[0]) continue;
     const base = m.base && m.base !== r.w ? m.base : undefined;
     // a form of an everyday word ("stood") is not a hard one
-    if (base && (await commonness(base, lang)) < 4000) continue;
+    if (base && (await commonness(base, lang)) < 7000) continue;
     out.push({ w: r.w, base, def: m.defs[0].d, at: r.at });
   }
   return out;
@@ -247,7 +252,7 @@ function find(d: Doc, q: string, n: number): { ids: number[]; sure: boolean } {
     if (WHY.test(q) && CAUSE.test(x)) v *= 1.4;
     // "What is a whale?": a sentence that defines it
     if (known.some((w) => new RegExp(`(?:^|\\s)${w}\\p{L}*\\s(?:is|are|was|means|es|son|era|significa|est|sont|était|désigne)\\s`, 'iu').test(fold(x)))) v *= 1.3;
-    if (!quotable(x)) v *= x.length > 340 ? 0.8 : 0.45;
+    if (!quotable(x)) v *= x.length > 520 ? 0.3 : x.length > 340 ? 0.6 : 0.45;
     return { i, v, m };
   });
   const best = s.filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
@@ -331,7 +336,7 @@ export async function answerHere(o: { text: string; question: string; selection?
   }
 
   const has = (re: RegExp) => re.test(q);
-  if (has(/\bquiz|test me|examín|pregúntame|interroge/i)) {
+  if (has(/\bquiz|test me|examín|pregúntame|h[aá]zme (?:unas |tres )?preguntas|a prueba|interroge/i)) {
     const items = await makeQuiz(d, lang, (o.seed ?? Date.now()) % 99991);
     if (items.length) {
       const z = { items, at: 0, right: 0 };
@@ -342,13 +347,25 @@ export async function answerHere(o: { text: string; question: string; selection?
     const items = await makeQuiz(d, lang, 1 + d.all.length, 8);
     if (items.length) return { text: items.map((c) => `**Q:** ${md(c.s)}  \n**A:** ${md(c.answer)}`).join('\n\n'), sources: items.map((c) => c.s.replace(/＿+/g, c.answer)) };
   }
-  if (has(/hard or technical|hard words|difficult words|palabras difíciles|mots difficiles/i)) {
+  if (has(/hard or technical|hard words|difficult words|palabras (?:son |más |muy )*(?:difíciles|raras|técnicas)|mots (?:sont |les plus )*(?:difficiles|techniques)/i)) {
     const hard = await hardWords(o.text.slice(0, 400_000), lang, 8);
     return hard.length ? { text: `${t('words')}\n${hard.map((h) => `- **${md(h.w)}**${h.base ? ` (${md(h.base)})` : ''}: ${md(h.def)}`).join('\n')}`, sources: hard.map((h) => h.at) } : { text: t('noWords'), sources: [] };
   }
   if (has(/objection|counter-?argument|push back|critic|objecion|contraargument/i)) {
     const ids = carry(d, 4, d.ok.filter((i) => TURN.test(d.all[i])));
     return ids.length ? { text: `${t('doubt')}\n${list(d, ids)}`, sources: src(ids) } : { text: t('noDoubt'), sources: [] };
+  }
+  if (has(/read next|leer después|qué (?:más )?leer|lire ensuite/i)) {
+    const tops = await topics(d, lang, 4);
+    if (tops.length) return { text: `${t('next')}\n${tops.map((w) => `- **${md(w)}**`).join('\n')}`, sources: [] };
+  }
+  if (has(/could happen next|what next|puede pasar|va a pasar|peut arriver/i)) {
+    const ids = carry(d, 4, d.ok.filter((i) => /\b(?:will|may|might|could|expected|plans?|next|soon|until|podr[áí]\w*|será\w*|previsto|próxim\w+|pourr\w+|sera\w*|prochain\w*)\b/i.test(d.all[i])));
+    if (ids.length) return { text: `${t('ahead')}\n${list(d, ids)}`, sources: src(ids) };
+  }
+  if (has(/perspectives|both sides|each side|cada parte|dos lados|chaque camp/i)) {
+    const ids = carry(d, 5, d.ok.filter((i) => /\b(?:said|says|according|told|argued?|critics|supporters|dijo|según|afirm\w+|asegur\w+|crític\w+|selon|a déclaré|affirme\w*|estime\w*)\b/i.test(d.all[i]) || TURN.test(d.all[i])));
+    if (ids.length) return { text: `${t('sides')}\n${list(d, ids)}`, sources: src(ids) };
   }
   if (has(/worth thinking|think about|pensar|réfléchir|méditer/i)) {
     const [a = '…', b = a] = await topics(d, lang, 2);
@@ -373,8 +390,8 @@ export async function answerHere(o: { text: string; question: string; selection?
     return { text: `${t('simple')}\n${list(d, ids)}`, sources: src(ids) };
   }
   if (has(/\bsummar|overview|tl;?dr|what is (?:this|it) about|gist|two sentences|resum|de qué (?:va|trata)|résum|de quoi (?:ça )?parle|matters?\b.*\bstory|short version/i)) {
-    const two = has(/two sentences|dos frases|deux phrases|short/i);
-    const ids = carry(d, two ? 2 : d.ok.length > 400 ? 7 : 5);
+    const two = has(/two sentences|dos frases|deux phrases/i);
+    const ids = carry(d, two ? 2 : has(/short|breve|corto|court/i) ? 3 : d.ok.length > 400 ? 7 : 5);
     if (ids.length) return { text: `${t('sum')}\n${list(d, ids)}`, sources: src(ids) };
   }
   if (has(/^(?:give me )?(?:a concrete |an )?example|un ejemplo|un exemple/i)) {

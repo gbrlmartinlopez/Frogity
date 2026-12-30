@@ -6,7 +6,7 @@
 // On Android the phone itself runs the voices (voiceNative.ts); the page only turns the text into sounds. Speech that has been made is
 // kept (speechStore.ts), so the place you left starts at once.
 import { filesOf, moveIn, nativeVoice, pcmOf, readNative, type VoicePlugin } from './voiceNative';
-import { getSpeech, putSpeech, type Speech } from './speechStore';
+import { clearSpeech, getSpeech, putSpeech, type Speech } from './speechStore';
 
 export type VoiceId = string;
 
@@ -406,6 +406,7 @@ export const neuralDownloading = (id: VoiceId) => inflight.has(modelOf(id));
 /** Removes a voice's file (and with it every reader that shares it). */
 export async function neuralRemove(voice: VoiceId) {
   const id = modelOf(voice);
+  void clearSpeech(); // what it had already read ahead goes with it
   const nat = await nativeVoice();
   if (nat) await nat.remove({ names: [`${id}.onnx`, `${id}.onnx.json`] }).catch(() => {});
   try {

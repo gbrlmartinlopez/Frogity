@@ -15,8 +15,8 @@ export type DictLang = (typeof DICT_LANGS)[number];
 export const isDictLang = (l?: string): l is DictLang => !!l && (DICT_LANGS as readonly string[]).includes(l);
 
 const BASES = [
-  'https://raw.githubusercontent.com/gbrlmartinlopez-08080808/frogity/main/dicts/',
-  'https://raw.githubusercontent.com/gbrlmartinlopez-08080808/frogity/ccr-7c69f4c6-2ca02t/dicts/',
+  'https://raw.githubusercontent.com/gbrlmartinlopez/Frogity/main/dicts/',
+  'https://raw.githubusercontent.com/gbrlmartinlopez/Frogity/ccr-7c69f4c6-2ca02t/dicts/',
 ];
 
 export interface PackInfo {

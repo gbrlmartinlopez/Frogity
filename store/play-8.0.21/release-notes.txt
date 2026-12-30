@@ -1,0 +1,18 @@
+<es-ES>
+• Voz natural: funciona con el motor del móvil, más rápida, y sigue donde la dejaste.
+• Froggy responde sobre tu texto, también sin conexión.
+• Diccionario: las formas llevan a su palabra base y su significado.
+• En páginas PDF se selecciona justo la palabra que tocas.
+• Noticias y artículos para leer sin conexión.
+• Privacidad, valoración y opiniones en Ajustes, y aviso antes de salir.
+• Metas, estadísticas y botones corregidos gracias a los testers.
+</es-ES>
+<en-US>
+• Natural voices run on your phone's own engine: faster, and they pick up where you left off.
+• Froggy answers about your text, offline too.
+• Dictionary: word forms lead to their base word and its meaning.
+• On PDF pages, the word you touch is the word selected.
+• Save the day's news and articles to read offline.
+• Privacy policy, rating and feedback in Settings, and a check before leaving.
+• Goals, stats and buttons fixed thanks to our testers.
+</en-US>
