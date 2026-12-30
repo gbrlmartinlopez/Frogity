@@ -24,4 +24,40 @@ A.any ??= (list) => {
   }
   return c.signal;
 };
+
+// a buffer handed on without copying; copied where the browser cannot
+const B = ArrayBuffer.prototype as unknown as Record<string, (this: ArrayBuffer, n?: number) => ArrayBuffer>;
+for (const k of ['transfer', 'transferToFixedLength'])
+  if (!B[k])
+    Object.defineProperty(B, k, {
+      configurable: true,
+      writable: true,
+      value(this: ArrayBuffer, n = this.byteLength) {
+        const out = new ArrayBuffer(n);
+        new Uint8Array(out).set(new Uint8Array(this, 0, Math.min(n, this.byteLength)));
+        return out;
+      },
+    });
+
+// "for await (… of stream)"
+const S = ReadableStream.prototype as unknown as Record<symbol, unknown>;
+S[Symbol.asyncIterator] ??= async function* (this: ReadableStream) {
+  const r = this.getReader();
+  try {
+    for (;;) {
+      const { done, value } = await r.read();
+      if (done) return;
+      yield value;
+    }
+  } finally {
+    r.releaseLock();
+  }
+};
+
+for (const C of [Response, Blob]) {
+  const p = C.prototype as unknown as { bytes?: () => Promise<Uint8Array>; arrayBuffer(): Promise<ArrayBuffer> };
+  p.bytes ??= async function () {
+    return new Uint8Array(await this.arrayBuffer());
+  };
+}
 export {};

@@ -24,6 +24,7 @@ setTimeout(() => {
   console.log('…  install');
   sh(`adb install -r -g "${apk}"`);
   sh('adb shell settings put system font_scale 1.3');
+  sh('adb shell settings put global hide_error_dialogs 1'); // (the emulator’s own launcher freezes now and then, and its message would take the keys)
   console.log('…  devices');
   const [device] = await _android.devices();
   const open = async () => {
