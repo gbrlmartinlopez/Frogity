@@ -257,3 +257,21 @@ test('the voice engine is reached through a plugin that, like Capacitor’s, ans
   });
   expect(stored).toContain('es_ES-davefx-medium');
 });
+
+test('PDFs open on an older phone, whose browser lacks what the PDF engine expects', async ({ page }) => {
+  await page.addInitScript(() => {
+    delete Promise.withResolvers;
+    delete AbortSignal.any;
+    // the same inside the worker
+    const W = window.Worker;
+    window.Worker = class extends W {
+      constructor(u, o) {
+        const src = `delete Promise.withResolvers; delete AbortSignal.any; await import(${JSON.stringify(new URL(String(u), location.href).href)});`;
+        super(/pdf\.worker/.test(String(u)) ? URL.createObjectURL(new Blob([src], { type: 'text/javascript' })) : u, o);
+      }
+    };
+  });
+  await start(page);
+  await page.locator('input[type=file][multiple]:not([capture])').setInputFiles([path.join(HERE, 'pdfs/justified-es.pdf')]);
+  await expect(page.locator('.textLayer span').first()).toBeVisible({ timeout: 20000 });
+});

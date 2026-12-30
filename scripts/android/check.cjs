@@ -43,6 +43,12 @@ setTimeout(() => {
     console.log('…  ready');
     return page;
   };
+  // (what is on the screen, in the log itself)
+  const look = async (p) => {
+    console.log('focus: ' + sh('adb shell dumpsys window').split('\n').filter((l) => /mCurrentFocus/.test(l)).join(' ').trim());
+    const t = await Promise.race([p.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 600)).catch(String), sleep(5000)]);
+    console.log('page: ' + t);
+  };
   const step = async (name, f) => {
     console.log(`…  ${name}  ${new Date().toISOString().slice(14, 19)}`);
     try {
@@ -50,6 +56,7 @@ setTimeout(() => {
     } catch (e) {
       say(false, name, String(e).slice(0, 500).replace(/\n/g, ' '));
       shot('fail-' + name.replace(/\W+/g, '-'));
+      await look(page);
     }
   };
   const early = setTimeout(() => {
@@ -66,6 +73,7 @@ setTimeout(() => {
   await page.evaluate(async () => {
     const { store, db } = window.__app;
     await db.put('kv', 'tour', 'done');
+    await db.put('kv', 'seen:version', '8.0.21');
     await db.put('kv', 'saves:intro', true);
     await db.put('kv', 'tip:liquid', 1);
     await store.updateSettings({ onboarded: true, name: 'Ana', lang: 'es', readLangs: ['es', 'en'], dlDicts: false, dlVoices: false, defaultPdfMode: 'page', voiceByLang: { es: 'neural:es_ES-davefx-medium', en: 'neural:en_US-ryan-medium' } });
@@ -246,7 +254,8 @@ setTimeout(() => {
     await sleep(2500);
     for (let i = 0; i < 4 && !(await page.locator('.exit-ask').isVisible().catch(() => false)); i++) {
       sh('adb shell input keyevent 4');
-      await sleep(1200);
+      await sleep(1500);
+      await look(page);
     }
     say(await page.locator('.exit-ask').isVisible(), 'back on the main screen asks before leaving');
     shot('exit');

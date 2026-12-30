@@ -45,6 +45,9 @@ const packs = async (page, ids: string[]) => {
   }, ids);
 };
 
+// (as sharp as a phone's screen: on an ordinary one the browser rounds the letters to whole dots and there is nothing exact to compare)
+test.describe('on a phone’s screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 test('original pages: every word is marked where it is printed, and looked up as Spanish', async ({ page }) => {
   test.setTimeout(90000);
   await fresh(page);
@@ -113,6 +116,7 @@ test('original pages: every word is marked where it is printed, and looked up as
   await page.locator('.selmenu .sm-word').click();
   await expect(page.locator('.lookup')).toContainText('Persona que enseña');
   await expect(page.locator('.lookup')).toContainText('sustantivo');
+});
 });
 
 test('dictionary: Spanish stays Spanish, forms lead to their word, translations are the everyday ones', async ({ page }) => {
