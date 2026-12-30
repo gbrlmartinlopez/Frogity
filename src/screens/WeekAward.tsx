@@ -67,7 +67,7 @@ export function IconChooser({ pick, onPick, dark }: { pick: AppIconId; onPick: (
 export async function applyIcon(icon: AppIconId) {
   await updateSettings({ appIcon: icon, iconUnlocked: true });
   const ok = await appIconSet(icon);
-  toast(ok ? tr('Your icon is changing — the home screen may take a moment to show it') : tr('Saved'));
+  toast(ok ? tr('Your icon is changing: the home screen may take a moment to show it') : tr('Saved'));
 }
 
 export function WeekAward({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -108,7 +108,7 @@ export function WeekAward({ open, onClose }: { open: boolean; onClose: () => voi
         <div className="wn-body">
           <div className="wn-kicker mono">{tr('a full week')}</div>
           <h2>{tr('Seven full days in a row.')}</h2>
-          <p className="wk-p">{tr('You reached your goal every day for a week. Frogity has a new icon for your home screen — choose it, or keep the wishing kid.')}</p>
+          <p className="wk-p">{tr('You reached your goal every day for a week. Frogity has a new icon for your home screen: choose it, or keep the wishing kid.')}</p>
           <IconChooser pick={pick} onPick={setPick} dark={dark} />
         </div>
         <div className="wn-foot">

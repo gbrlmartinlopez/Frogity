@@ -390,10 +390,10 @@ test('a long book is cut into pieces, jumps land on text, and turning pages and 
   expect(await jump(0.1)).toContain('Paragraph');
   // pages instead of scrolling: the pieces are taken away (and the page keeps working), then back again
   await page.mouse.click(206, 450);
-  await page.getByRole('button', { name: /Scrolling — switch to turning pages/ }).click();
+  await page.getByRole('button', { name: /Scrolling: switch to turning pages/ }).click();
   await expect(page.locator('.flow .chunk')).toHaveCount(0, { timeout: 8000 });
   await expect(page.locator('.flow p').first()).toBeAttached();
-  await page.getByRole('button', { name: /Turning pages — switch to scrolling/ }).click();
+  await page.getByRole('button', { name: /Turning pages: switch to scrolling/ }).click();
   await expect(page.locator('.flow .chunk').first()).toBeAttached({ timeout: 8000 });
 });
 

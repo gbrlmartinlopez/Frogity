@@ -705,7 +705,7 @@ test('reaching the daily goal is said once a day', async ({ page }) => {
     await s.addReading(5 * 60_000 + 1000);
   });
   await page.waitForTimeout(600);
-  expect(await page.getByText('Goal reached — today’s light is blinking').count()).toBe(1);
+  expect(await page.getByText('Goal reached: today’s light is blinking').count()).toBe(1);
 });
 
 test('a name in the book opens on what the book has said about it; an ordinary word on its definition', async ({ page }) => {

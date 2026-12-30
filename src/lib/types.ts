@@ -92,6 +92,8 @@ export type AppIconId = 'classic' | 'gradient' | 'kid' | 'gradient-kid';
 export type AgeBand = 'u18' | '18' | '30' | '50' | '65';
 
 export interface Settings {
+  /** ask before the back button leaves the app (true when missing) */
+  askExit?: boolean;
   name: string;
   /** only to choose how the reminders speak (never leaves the phone) */
   age?: AgeBand;
@@ -142,7 +144,6 @@ export interface Settings {
   iconUnlocked?: boolean;
   /** which app icon is in use */
   appIcon?: AppIconId;
-  aiOk: boolean; // user agreed to send questions + short excerpts to the free AI service
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -169,7 +170,6 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultPdfMode: 'page',
   onboarded: false,
   v: 2,
-  aiOk: false,
 };
 
 /** Liquid content produced by any format loader. Rendered as HTML into the reading column. */

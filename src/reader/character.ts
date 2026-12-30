@@ -1,6 +1,6 @@
 // "Who is this?" for the people (and places) of a book. Words the book uses as a name are looked up in the book itself, not the
 // dictionary: how often the name has come up so far, the other names it goes by, where it first appears, its latest mentions, and,
-// if the reader wants, a short summary from Froggy (the same free AI as Ask, from those passages only). Everything stops at the
+// if the reader has given Froggy an AI key, a short summary (from those passages only). Everything stops at the
 // place the reader has reached: nothing ahead is ever shown or sent.
 //
 // A name is recognised in any of the ways a reader would select it:
@@ -257,18 +257,19 @@ export function charInfo(text: string, ref: NameRef, upTo: number): CharInfo {
   };
 }
 
-/** Froggy's few lines on them, from the passages so far only (free AI; counts towards the day's questions) */
+/** Froggy's few lines on them, from the passages so far only (with the reader's own AI key) */
 export async function charSummary(info: CharInfo, title: string, docId: string, lang?: string): Promise<string> {
   const { ask } = await import('../lib/ai');
   const names = [info.name, ...info.aka].map((s) => `“${s}”`).join(', ');
   const r = await ask({
     title,
     docId,
-    passages: info.passages,
+    text: info.passages.join('\n\n'),
     lang,
     history: [],
     question: `Who is ${info.name} in “${title}”, as far as the reader has got? (The book calls them ${names}.) In two or three short sentences: who they are (or what it is, if a place or thing), who they are to the others, and what has happened with them so far. Use only the excerpts; say nothing about what comes later, and do not explain what the word means in general.`,
   });
+  if (r.here) throw new Error(r.note?.replace(/: answered on the phone\.$/, '.') ?? 'Froggy could not be reached.');
   return r.text;
 }
 

@@ -18,13 +18,13 @@ const EN: Lines = {
     plain: ['Got {goal} minutes{nm}? A chapter beats another scroll.', '{hi}your phone’s already in your hand. Read a bit?', '{goal} minutes, one book, no notifications. Deal?'],
   },
   plain: {
-    streak: ['{hi}your {n}-day streak is waiting — {left} min to today’s light.', '{hi}{n} days in a row. Keep the light on today?'],
+    streak: ['{hi}your {n}-day streak is waiting, {left} min to today’s light.', '{hi}{n} days in a row. Keep the light on today?'],
     book: ['{hi}“{book}” is open where you left it. A quiet {goal} minutes?', '{hi}your place in “{book}” is kept. Shall we go on?'],
     first: ['{hi}a few pages tonight? {goal} minutes lights your first place on the globe.'],
     plain: ['{hi}a quiet {goal} minutes with a book, maybe?', '{hi}some time to read today? {goal} minutes is enough.'],
   },
   formal: {
-    streak: ['{greet}{nm}. You have read {n} days in a row; {left} more minutes would complete today.', '{greet}{nm}. Your {n}-day reading streak continues — {left} minutes, whenever you are ready.'],
+    streak: ['{greet}{nm}. You have read {n} days in a row; {left} more minutes would complete today.', '{greet}{nm}. Your {n}-day reading streak continues, {left} minutes, whenever you are ready.'],
     book: ['{greet}{nm}. “{book}” is waiting where you left it, whenever you wish to continue.', '{greet}{nm}. Perhaps a few pages of “{book}”?'],
     first: ['{greet}{nm}. A first {goal} minutes of reading would light your first place on the globe.'],
     plain: ['{greet}{nm}. Perhaps a quiet {goal} minutes with a good book?', '{greet}{nm}. There is time today for {goal} minutes of reading, if you would like.'],
@@ -39,7 +39,7 @@ const ES: Lines = {
     plain: ['¿Tienes {goal} minutos{nm}? Un capítulo gana a otro rato de scroll.', '{hi}ya tienes el móvil en la mano. ¿Lees un poco?', '{goal} minutos, un libro, cero notificaciones. ¿Hecho?'],
   },
   plain: {
-    streak: ['{hi}tu racha de {n} días te espera — {left} min para la luz de hoy.', '{hi}{n} días seguidos. ¿Mantienes la luz encendida hoy?'],
+    streak: ['{hi}tu racha de {n} días te espera, {left} min para la luz de hoy.', '{hi}{n} días seguidos. ¿Mantienes la luz encendida hoy?'],
     book: ['{hi}«{book}» está abierto donde lo dejaste. ¿Unos {goal} minutos tranquilos?', '{hi}tu página de «{book}» está guardada. ¿Seguimos?'],
     first: ['{hi}¿unas páginas esta noche? {goal} minutos encienden tu primer lugar en el globo.'],
     plain: ['{hi}¿unos {goal} minutos tranquilos con un libro?', '{hi}¿un rato para leer hoy? Con {goal} minutos basta.'],
@@ -60,7 +60,7 @@ const FR: Lines = {
     plain: ['{goal} minutes{nm} ? Un chapitre vaut mieux qu’un autre scroll.', '{hi}ton téléphone est déjà dans ta main. Tu lis un peu ?', '{goal} minutes, un livre, zéro notification. Ça marche ?'],
   },
   plain: {
-    streak: ['{hi}ta série de {n} jours t’attend — {left} min pour la lumière du jour.', '{hi}{n} jours d’affilée. On garde la lumière allumée ?'],
+    streak: ['{hi}ta série de {n} jours t’attend, {left} min pour la lumière du jour.', '{hi}{n} jours d’affilée. On garde la lumière allumée ?'],
     book: ['{hi}« {book} » est ouvert là où tu l’as laissé. {goal} minutes au calme ?', '{hi}ta page de « {book} » est gardée. On continue ?'],
     first: ['{hi}quelques pages ce soir ? {goal} minutes allument ta première place sur le globe.'],
     plain: ['{hi}{goal} minutes au calme avec un livre, peut-être ?', '{hi}un moment pour lire aujourd’hui ? {goal} minutes suffisent.'],
@@ -102,7 +102,7 @@ export function reminderBody(f: ReminderFacts): string {
     .replace('{greet}', greet)
     .replace('{n}', String(f.streak))
     .replace(/\{left\}/g, String(f.tomorrow ? f.goal : f.left))
-    .replace(/\{goal\}/g, String(f.goal))
+    .replace(/\{goal\}/g, String(f.tomorrow ? f.goal : Math.min(f.goal, f.left))) // what is still to read, not the whole goal again
     .replace('{book}', f.book ?? '');
   // "¿unos…" / "your…" at the start once the name is left out
   return out.replace(/^(¿|« |“)?(\p{Ll})/u, (_m, p = '', ch: string) => p + ch.toUpperCase());

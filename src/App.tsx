@@ -2,8 +2,10 @@ import { tr, useLang } from './lib/i18n';
 import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { init, restored, useStore, updateSettings, getState, dayKey, applyFreeze, ackFreeze, streakInfo, patchDoc } from './lib/store';
 import * as db from './lib/db';
+import { docsWord } from './lib/cheer';
+import { ExitSheet } from './ui/ExitSheet';
 import { importFile, importText, upgradeCovers } from './lib/library';
-import { appIconGet, appIconSet, initBackButton, isNative, listenIncoming, manageSelectionMenu, readIncoming, setStatusBar, tap, widgetUpdate, onWidgetAction } from './lib/native';
+import { appIconGet, appIconSet, askReview, initBackButton, isNative, listenIncoming, manageSelectionMenu, readIncoming, setStatusBar, tap, widgetUpdate, onWidgetAction } from './lib/native';
 import { glyphFor } from './lib/glyphs';
 import { linkFolder, linkPickedFiles, rescanAll } from './lib/linked';
 import type { DocMeta } from './lib/types';
@@ -262,7 +264,7 @@ export default function App() {
     try {
       const added = await linkPickedFiles();
       if (added.length === 1) setOpenId(added[0].id);
-      else if (added.length) toast(`Added ${added.length} files — nothing was copied`);
+      else if (added.length) toast(`Added ${added.length} ${added.length === 1 ? 'file' : 'files'}: nothing was copied`);
     } catch (e) {
       toast((e as Error).message || 'Couldn’t open the file picker');
     }
@@ -270,7 +272,7 @@ export default function App() {
   const pickFolder = async () => {
     try {
       const r = await linkFolder();
-      if (r.folder) toast(r.added ? `Linked “${r.folder.name}” · ${r.added} documents` : `Linked “${r.folder.name}” · nothing new`);
+      if (r.folder) toast(r.added ? `Linked “${r.folder.name}” · ${docsWord(r.added)}` : `Linked “${r.folder.name}” · nothing new`);
     } catch (e) {
       toast((e as Error).message || 'Couldn’t read that folder');
     }
@@ -306,8 +308,14 @@ export default function App() {
   // again on each start for anything an interrupted download left out
   useEffect(() => {
     if (!ready || !onboarded) return;
-    const t = window.setTimeout(() => void import('./lib/downloads').then((d) => d.runPlan()), 4000);
-    return () => clearTimeout(t);
+    const go = () => void import('./lib/downloads').then((d) => d.runPlan());
+    const t = window.setTimeout(go, 4000);
+    // the connection came back: what it cut off goes on
+    window.addEventListener('online', go);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('online', go);
+    };
   }, [ready, onboarded]);
 
   // the day's news, for the hours without a connection (only when turned on)
@@ -347,7 +355,7 @@ export default function App() {
       } catch {
         /* private mode: say it */
       }
-      toast('Goal reached — today’s light is blinking', 'award');
+      toast('Goal reached: today’s light is blinking', 'award');
     };
     const checkAward = async () => {
       const s = getState();
@@ -500,17 +508,27 @@ export default function App() {
       const seen = await db.get<{ at: number; asks: number; done?: boolean }>('kv', 'rate');
       if (!alive || seen?.done) return;
       if (seen && (seen.asks >= 2 || Date.now() - seen.at < 14 * 864e5)) return;
-      if (streakInfo(getState().days).current >= 3) setRate(true);
+      if (streakInfo(getState().days).current < 3) return;
+      // on the phone, Google's own rating card (it asks nothing first and decides by itself whether to show)
+      if (isNative) {
+        await db.put('kv', 'rate', { at: Date.now(), asks: (seen?.asks ?? 0) + 1, done: false });
+        void askReview();
+      } else setRate(true);
     }, 5000);
     return () => {
       alive = false;
       clearTimeout(t);
     };
   }, [ready, onboarded, idle, rate, tour]);
+  useEffect(() => {
+    const f = () => setRate(true);
+    window.addEventListener('frogity:feedback', f);
+    return () => window.removeEventListener('frogity:feedback', f);
+  }, []);
   const closeRate = async (sent: boolean) => {
     setRate(false);
-    const seen = await db.get<{ at: number; asks: number }>('kv', 'rate');
-    await db.put('kv', 'rate', { at: Date.now(), asks: (seen?.asks ?? 0) + 1, done: sent });
+    const seen = await db.get<{ at: number; asks: number; done?: boolean }>('kv', 'rate');
+    await db.put('kv', 'rate', { at: Date.now(), asks: (seen?.asks ?? 0) + 1, done: sent || !!seen?.done });
   };
 
   // anything that was still being read when the app was closed (or the phone locked) carries on where it stopped
@@ -669,6 +687,7 @@ export default function App() {
         }}
       />
       <WeekAward open={weekCard && !whatsNew} onClose={() => setWeekCard(false)} />
+      <ExitSheet />
       <Toasts />
       <input
         ref={fileIn}

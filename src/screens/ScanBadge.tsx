@@ -27,7 +27,7 @@ export function JobsHost() {
         return setBg(true);
       }
       if (document.querySelector('.reader')) return; // the open book shows its own progress under its title
-      toast(`Reading “${short(d.title, 22)}”${d.pages > 1 ? ` · ${d.pages} pages` : ''} — tap to follow`, undefined, () => setList(true));
+      toast(`Reading “${short(d.title, 22)}”${d.pages > 1 ? ` · ${d.pages} pages` : ''}: tap to follow`, undefined, () => setList(true));
     };
     const open = () => setList(true);
     window.addEventListener('frogity:started', began);
@@ -42,7 +42,7 @@ export function JobsHost() {
     <Sheet open={bg} onClose={() => setBg(false)} title={tr("Keep reading with Frogity closed?")}>
       <div className="sheet-body" style={{ paddingBottom: 18 }}>
         <Art name="froggy:sleepy" className="slim" />
-        <p style={{ marginTop: 0 }}>{tr("Reading a scanned book takes a while. To save battery, your phone pauses apps you are not using — so the reading would only move on while Frogity is open.")}</p>
+        <p style={{ marginTop: 0 }}>{tr("Reading a scanned book takes a while. To save battery, your phone pauses apps you are not using, so the reading would only move on while Frogity is open.")}</p>
         <p className="muted" style={{ fontSize: 13.5 }}>{tr("Allow Frogity to keep working in the background and it carries on with the screen off or the app closed. It only works while there is something to read, shows a notification while it does, and stops by itself when it is done.")}</p>
         <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
           <button className="pill" style={{ flex: 1 }} onClick={() => (setBg(false), askWorkFree())}>{tr("Allow")}</button>
@@ -64,7 +64,7 @@ export function JobsHost() {
             </div>
           </div>
         ))}
-        <p className="muted" style={{ fontSize: 12.5, marginBottom: 0 }}>{tr("Reading goes on in the background — also with the screen off or when you leave the book. A notification shows how far it has got, and where it stopped is remembered.")}</p>
+        <p className="muted" style={{ fontSize: 12.5, marginBottom: 0 }}>{tr("Reading goes on in the background, also with the screen off or when you leave the book. A notification shows how far it has got, and where it stopped is remembered.")}</p>
       </div>
     </Sheet>
     </>

@@ -224,6 +224,8 @@ function freq(lang: string) {
   return p;
 }
 const RARE = 48_000;
+/** Where a word comes in its language's list of most used words (0: the first). */
+export const commonness = async (w: string, lang: string) => (await freq(lang))?.get(w.toLowerCase()) ?? RARE;
 /** The few translations a reader can trust, best first; none at all when the table only has doubtful ones. */
 async function everyday(word: string, list: string[], from: string, to: string): Promise<string[]> {
   const f = await freq(to);

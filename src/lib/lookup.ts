@@ -5,7 +5,7 @@
 import * as db from './db';
 import { tr } from './i18n';
 import { wikiHtmlToRich } from './mathtext';
-import { hasPack, offlineDefine, offlineTranslate, type DictEntry } from './dicts';
+import { LANG_NAME, commonness, hasPack, offlineDefine, offlineTranslate, userLang, type DictEntry } from './dicts';
 
 const HDRS = { 'Api-User-Agent': 'Frogity/1.1 (personal reading app)' };
 
@@ -13,7 +13,8 @@ export interface Definition {
   word: string;
   phonetic?: string;
   audio?: string;
-  meanings: { pos: string; defs: { d: string; ex?: string }[]; synonyms: string[] }[];
+  /** `base`: what the word this is a form of means ("grew": grow), and which form it is, when the dictionary says */
+  meanings: { pos: string; defs: { d: string; ex?: string }[]; synonyms: string[]; base?: string; form?: string }[];
   source: string;
 }
 export interface Origin {
@@ -71,8 +72,9 @@ function variants(w: string, lang = 'en'): string[] {
   const out = [lw];
   const add = (x: string) => x.length > 2 && !out.includes(x) && out.push(x);
   if (lang !== 'en') {
+    const short = (x: string) => x.length > 1 && !out.includes(x) && out.push(x);
     // other languages: plurals, feminine forms, common verb endings, and the word without its accents' variants
-    if (lw.endsWith('s')) add(lw.slice(0, -1));
+    if (lw.endsWith('s')) short(lw.slice(0, -1));
     if (lw.endsWith('es')) add(lw.slice(0, -2));
     if (lw.endsWith('x')) add(lw.slice(0, -1));
     if (lw.endsWith('a') || lw.endsWith('as')) add(lw.replace(/as?$/, 'o'));
@@ -81,6 +83,19 @@ function variants(w: string, lang = 'en'): string[] {
     if (/(ent|ons|ez)$/.test(lw) && lang === 'fr') add(lw.replace(/(ent|ons|ez)$/, 'er'));
     if (/(en|te|st|t)$/.test(lw) && lang === 'de') add(lw.replace(/(en|te|st|t)$/, 'en'));
     if (/(er|e)$/.test(lw) && lang === 'de') add(lw.replace(/e$/, ''));
+    if (lang === 'es') {
+      // pronouns written onto the verb: déjame, verlo, dárselo, diciéndole → deja, ver, dar, diciendo
+      let st = lw;
+      for (let k = 0; k < 2; k++) {
+        const m = /^(.{2,}?)(?:me|te|se|nos|os|lo|la|los|las|le|les)$/.exec(st);
+        if (!m) break;
+        st = m[1];
+        const bare = st.replace(/[áéíóú]/g, (c) => 'aeiou'['áéíóú'.indexOf(c)]);
+        // only what can be a verb: an infinitive, a gerund, or a command whose accent moved when the pronoun was added
+        if (/(?:[aeií]r|ndo)$/.test(bare) || bare !== st || /^(?:di|da|ve|haz|pon|ten|sal|ven)$/.test(bare)) (short(bare), short(st));
+      }
+    }
+    if (lang === 'fr') lw.split(/['’]/).slice(1).forEach(short);
     if (lw.includes('-')) lw.split('-').forEach(add);
     return out;
   }
@@ -163,75 +178,194 @@ const POS: Record<string, Record<string, string>> = {
   pt: { noun: 'substantivo', verb: 'verbo', adj: 'adjetivo', adv: 'advérbio', pron: 'pronome', prep: 'preposição', conj: 'conjunção', article: 'artigo', form: 'forma' },
 };
 const FORM_OF: Record<string, string> = { en: 'form of', es: 'forma de', fr: 'forme de', de: 'Form von', it: 'forma di', pt: 'forma de' };
+/** An explanation that only says which form of which word it is ("Gerundio de hacer.", "simple past of go"): that word, or null. */
+const FORM_GLOSS: RegExp[] = [
+  /^(?!an? |the )(?:[\p{L}\d\s,/()-]*\s)?(?:plural|singular|participle|past|present|tense|gerund|infinitive|comparative|superlative|indicative|subjunctive|imperative|preterite|imperfect|conditional|future|inflection|feminine|masculine) (?:form )?of ([\p{L}'’-]+)(?=$|[\s.,:;(“])/iu,
+  /^(?!an? |the )(?:[\p{L}\d\s,/()-]*\s)?(?:form|spelling|contraction) of ([\p{L}'’-]+)(?=$|[.:;]|\s[(“])/iu,
+  /^(?:gerundio|participio|plural|singular|femenino|masculino|infinitivo|superlativo|comparativo|diminutivo|aumentativo|apócope|contracción|variante|grafía|forma (?=[\p{L}\s]*(?:verbo|femenin|masculin|plural|enclítica|pronominal|apocopada))|(?:primera|segunda|tercera) persona)(?:\s?[\p{L}\s,()/-]*?)?\s?(?:\bde|del verbo)\s([\p{L}-]+)(?=$|[.:;]|\s\(|\so\s)/iu,
+  /^(?:participe|pluriel|singulier|féminin|masculin|gérondif|infinitif|variante|(?:première|deuxième|troisième) personne)(?:\s[\p{L}\s,()/-]*?)?\s(?:de\s(?:l[ae]\s)?|du verbe\s|d[’'])([\p{L}-]+)(?=$|[.:;]|\s\()/iu,
+];
+/** another way of writing the same word: worth following only when nothing better is known */
+const JUST_SPELLING = /\b(?:alternative|obsolete|archaic|dated|eye dialect|pronunciation|misspelling|variante|grafía)\b/i;
+/** The everyday words Wiktionary's own data leaves unlinked. */
+const IRREGULAR: Record<string, Record<string, string>> = {
+  en: { better: 'good', best: 'good', worse: 'bad', worst: 'bad', am: 'be', is: 'be', are: 'be', was: 'be', were: 'be', has: 'have', had: 'have' },
+  fr: { mes: 'mon', ma: 'mon', tes: 'ton', ta: 'ton', ses: 'son', sa: 'son', nos: 'notre', vos: 'votre' },
+};
+/** the part of speech a form belongs to, from what the dictionary calls it */
+const formPos = (g = ''): string => (/plural|pluriel/i.test(g) && !/person|f[eé]minin|masculin/i.test(g) ? 'noun' : /comparativ|superlativ|f[eé]minin|femenin|masculin/i.test(g) ? 'adj' : /particip|past|present|tense|gerund|person/i.test(g) ? 'verb' : '');
+export function baseIn(gloss: string): string | null {
+  const g = gloss.trim();
+  if (g.length > 160) return null;
+  for (const re of FORM_GLOSS) {
+    const m = re.exec(g);
+    // ("form of government": the explanation goes on with something that is not a word's own name)
+    if (m && !/^(?:a|an|the|this|that|un|una|el|la|los|las|le|les|une|des)$/i.test(m[1])) return m[1];
+  }
+  return null;
+}
 /** "final₄, conclusión₁₋₂": Wiktionary's own numbering of meanings, which means nothing outside it */
 const cleanGloss = (g: string) => g.replace(/[\u2080-\u208e]+/g, '').replace(/\s+([,.;:])/g, '$1').trim();
 
+type Meaning = Definition['meanings'][number];
+interface Base {
+  word: string;
+  entries: DictEntry[];
+  /** which form of it the word is */
+  form?: string;
+}
+/** words that mostly glue a sentence together: as such they are rarely the form of something else ("para", "como") */
+const GLUE = new Set(['prep', 'conj', 'det', 'article', 'pron', 'contraction']);
+
 /** A downloaded dictionary's entry in the shape the word sheet shows, in the dictionary's own language. */
-function fromPack(word: string, entries: DictEntry[], bases: [string, DictEntry[]][], lang: string): Definition {
-  const meanings: Definition['meanings'] = [];
+async function fromPack(word: string, own: DictEntry[], bases: Base[], formFirst: boolean, lang: string): Promise<Definition> {
   const posOf = (p: string) => POS[lang]?.[p] ?? p;
   const defsOf = (gl: string[], ex?: string | 0) => gl.map(cleanGloss).filter((d) => d.length > 1).map((d, i) => ({ d, ex: i === 0 && ex ? ex : undefined }));
-  const own = entries.filter((e) => !e[4]?.length);
-  for (const [pos, gl, ex] of own) meanings.push({ pos: posOf(pos), defs: defsOf(gl, ex), synonyms: [] });
-  // a form of another word ("insultan", "went"): what that word means. When the word also has meanings of its own ("vino"),
-  // those come first and the base word gets one line
-  for (const [b, es] of bases) {
-    const mine = es.filter((e) => !e[4]?.length);
-    const verb = mine.find((e) => e[0] === 'verb') ?? mine[0];
-    if (own.length) {
-      if (verb) meanings.push({ pos: `${FORM_OF[lang] ?? FORM_OF.en} ${b}`, defs: defsOf(verb[1]).slice(0, 1), synonyms: [] });
-    } else for (const [pos, gl, ex] of mine) meanings.push({ pos: `${posOf(pos)} · ${b}`, defs: defsOf(gl, ex), synonyms: [] });
+  const mine: Meaning[] = own.map(([pos, gl, ex]) => ({ pos: posOf(pos), defs: defsOf(gl, ex), synonyms: [] }));
+  // a form of another word ("insultan", "went"): what that word means
+  const theirs: Meaning[] = [];
+  for (const b of bases) {
+    const kind = formPos(b.form);
+    const es = [...b.entries].sort((x, y) => Number(y[0] === kind) - Number(x[0] === kind));
+    // (a word with meanings of its own as well, or that may come from two others: a line or two of each)
+    const few = mine.length > 0 || bases.length > 1;
+    for (const [pos, gl, ex] of few ? es.slice(0, 1) : es) theirs.push({ pos: posOf(pos), base: b.word, form: b.form, defs: defsOf(gl, ex).slice(0, few ? 2 : 3), synonyms: [] });
   }
-  // the base word is not in the dictionary: at least which word it comes from
-  if (!meanings.some((m) => m.defs.length)) for (const [pos, gl, , , lemmas] of entries) if (lemmas?.length) meanings.push({ pos: posOf(pos), defs: [{ d: gl[0] ?? `${FORM_OF[lang] ?? FORM_OF.en} ${lemmas.join(', ')}` }], synonyms: [] });
-  return { word, phonetic: [...entries, ...bases.flatMap(([, e]) => e)].find((e) => e[3])?.[3] || undefined, meanings: meanings.filter((m) => m.defs.length), source: 'Wiktionary · offline' };
+  // whichever is more likely to be meant goes first; the other is always within sight
+  const first = mine.length && theirs.length ? formFirst || (await commonForm(word, bases[0].word, own, lang)) : true;
+  const meanings = first ? [...theirs, ...mine] : [...mine.slice(0, 2), ...theirs, ...mine.slice(2)];
+  return { word, phonetic: [...own, ...(own.length ? [] : bases.flatMap((b) => b.entries))].find((e) => e[3])?.[3] || undefined, meanings: meanings.filter((m) => m.defs.length), source: 'Wiktionary · offline' };
+}
+
+/** "left", "est", "font": the form of a verb everyone uses all the time, more than the other word that is written the same. */
+async function commonForm(word: string, base: string, own: DictEntry[], lang: string): Promise<boolean> {
+  if (own.some((e) => GLUE.has(e[0]))) return false;
+  const [w, b] = await Promise.all([commonness(word, lang), commonness(base, lang)]);
+  return b < 200 && w < 1500;
+}
+
+/** What the dictionary on the phone says, the word's base words included; `partial`: it only knows whose form it is. */
+async function fromPhone(word: string, forms: string[], l: string): Promise<{ def: Definition; partial: boolean } | null> {
+  let partial: Definition | null = null;
+  for (const f of forms) {
+    const off = await offlineDefine([f], l).catch(() => null);
+    if (!off) continue;
+    const own: DictEntry[] = [];
+    let links: { word: string; form?: string }[] = [];
+    let formFirst = false;
+    const known = IRREGULAR[l]?.[off.word.toLowerCase()];
+    if (known) {
+      links.push({ word: known });
+      formFirst = true;
+    }
+    const link = (w: string, form?: string) => {
+      if (w.toLowerCase() !== off.word.toLowerCase() && !links.some((x) => x.word === w)) links.push({ word: w, form });
+    };
+    off.entries.forEach((e, i) => {
+      if (e[4]?.length) {
+        if (!i) formFirst = true;
+        // (the explanation is about the first of them; "=objets" for "ses" is a slip of the source)
+        if (!known) e[4].forEach((w, k) => (!k || (!e[1][0] && w !== `${e[4]![0]}se`)) && link(w, k ? undefined : e[1][0]));
+        return;
+      }
+      // explanations that only name another word are followed; what else the entry says stays
+      const rest = e[1].filter((g) => {
+        const b = baseIn(g);
+        if (!b) return true;
+        link(b, g.replace(/\.$/, ''));
+        return false;
+      });
+      if (rest.length) own.push([e[0], rest, e[2], e[3]]);
+      else if (!i) formFirst = true;
+    });
+    if (own.length || links.some((k) => !JUST_SPELLING.test(k.form ?? ''))) links = links.filter((k) => !JUST_SPELLING.test(k.form ?? ''));
+    // each base word, through one more step if need be ("hermanas" → hermana → hermano)
+    const bases: Base[] = [];
+    for (const k of links.slice(0, 3)) {
+      // (a second word it might come from, only when people use it: "para" is not from "parir" for most)
+      if (bases.length && (await commonness(k.word, l)) > 9000) continue;
+      let at = k.word;
+      for (let step = 0; step < 3; step++) {
+        const x = await offlineDefine([at], l).catch(() => null);
+        if (!x) break;
+        const real = x.entries.filter((e) => !e[4]?.length && e[1].some((g) => !baseIn(g)));
+        if (real.length) {
+          if (!bases.some((b) => b.word === x.word)) bases.push({ word: x.word, entries: real, form: k.form });
+          break;
+        }
+        const next: string | null | undefined = x.entries.find((e) => e[4]?.length)?.[4]?.[0] ?? baseIn(x.entries[0]?.[1][0] ?? '');
+        if (!next || next === at) break;
+        at = next;
+      }
+    }
+    // found under another spelling ("semillas" → semilla, "verlo" → ver): that is its base word, and what it means
+    const self = off.word.toLowerCase() === word.toLowerCase();
+    if (!self && own.length) {
+      const at = bases.findIndex((b) => b.word === off.word);
+      if (at < 0) bases.unshift({ word: off.word, entries: own.splice(0) });
+    }
+    if (own.length || bases.length) return { def: await fromPack(word, own, bases.slice(0, 2), formFirst, l), partial: false };
+    if (links.length && !partial) {
+      const [k] = links;
+      partial = { word, meanings: [{ pos: POS[l]?.form ?? 'form', base: k.word, form: k.form, defs: [{ d: k.form ?? `${FORM_OF[l] ?? FORM_OF.en} ${k.word}` }], synonyms: [] }], source: 'Wiktionary · offline' };
+    }
+  }
+  return partial && { def: partial, partial: true };
 }
 
 /** The downloaded dictionary first (instant, works offline), then the online ones. */
 export async function define(word: string, lang = 'en'): Promise<Definition | null> {
-  const fromPhone = async (forms: string[], l: string) => {
-    const off = await offlineDefine(forms, l).catch(() => null);
-    if (!off) return null;
-    const lemmas = [...new Set(off.entries.flatMap((e) => e[4] ?? []))].slice(0, 2);
-    const bases: [string, DictEntry[]][] = [];
-    for (const b of lemmas) {
-      const x = await offlineDefine([b], l).catch(() => null);
-      if (x) bases.push([x.word, x.entries]);
-    }
-    return fromPack(off.word, off.entries, bases, l);
-  };
-  const here = await fromPhone([word, ...variants(word, lang)], lang);
-  if (here) return here;
+  const here = await fromPhone(word, [word, ...variants(word, lang)], lang);
+  if (here && !here.partial) return here.def;
+  // it only knows whose form this is, not what that word means: the online dictionaries may
+  if (here) return (navigator.onLine === false ? null : await defineOnline(here.def.meanings[0].base!, lang).then((d) => d && asForm(word, d, here.def.meanings[0]), () => null)) ?? here.def;
   // a whole dictionary of the book's language does not know it: a word borrowed from English ("software"), as English explains it
   if (lang !== 'en' && (await hasPack(lang))) {
-    const en = await fromPhone([word.toLowerCase()], 'en');
-    if (en) return { ...en, source: 'Wiktionary · English' };
+    const en = await fromPhone(word, [word.toLowerCase()], 'en');
+    if (en && !en.partial) return { ...en.def, source: 'Wiktionary · English' };
+  }
+  // …or a word of the reader's own language in a book in another one
+  const mine = userLang();
+  if (mine !== lang && mine !== 'en' && (await hasPack(lang))) {
+    const own = await fromPhone(word, [word.toLowerCase()], mine);
+    if (own && !own.partial) return { ...own.def, source: `Wiktionary · ${LANG_NAME[mine]}` };
   }
   return defineOnline(word, lang);
 }
+/** what a base word means, as the answer for one of its forms */
+const asForm = (word: string, d: Definition, m: Pick<Meaning, 'base' | 'form'>): Definition => ({ ...d, word, phonetic: undefined, audio: undefined, meanings: d.meanings.map((x) => ({ ...x, base: x.base ?? m.base, form: x.form ?? m.form })) });
 
 /** The word in another language, from the downloaded translation tables (null when that pair isn't downloaded or has no entry). */
 export async function translate(word: string, from: string, to: string): Promise<{ word: string; words: string[] } | null> {
-  const hit = await offlineTranslate(variants(word, from).concat(word), from, to).catch(() => null);
-  if (hit) return hit;
-  // an inflected form ("Häuser", "cansada"): the translations of its base word
-  const off = await offlineDefine(variants(word, from).concat(word), from).catch(() => null);
-  const lemmas = [...new Set((off?.entries ?? []).flatMap((e) => e[4] ?? []))];
-  for (const l of lemmas.slice(0, 2)) {
-    const x = await offlineTranslate([l], from, to).catch(() => null);
-    if (x) return x;
+  const forms = [word, ...variants(word, from)];
+  const [hit, def] = await Promise.all([offlineTranslate(forms, from, to).catch(() => null), fromPhone(word, forms, from).catch(() => null)]);
+  // an inflected form ("Häuser", "cansada", "left"): the translations of its base word too, in the order the meanings are given
+  const order = [...new Set((def?.def.meanings ?? []).map((m) => m.base ?? ''))];
+  // the table's own entry counts when the dictionary, too, gives the word a meaning of its own (or knows nothing better)
+  const base = order.find((b) => b);
+  if (!order.includes('') && !(base && (await offlineTranslate([base], from, to).catch(() => null)))) order.push('');
+  // "tired" is a word of its own before it is a form of "tire": the participle that is used as an adjective speaks for itself
+  const bm = def?.def.meanings.find((m) => m.base);
+  if (hit && base && /particip/i.test(bm?.form ?? '') && def?.def.meanings.some((m) => !m.base && /adj/i.test(m.pos)) && (await commonness(base, from)) >= 200) order.splice(0, order.length, '', ...order.filter((x) => x));
+  const lists: string[][] = [];
+  let of = hit?.word;
+  for (const b of base ? order.filter((x) => !x || x === base) : order) {
+    const x = b ? await offlineTranslate([b], from, to).catch(() => null) : hit;
+    if (x) (lists.push(x.words), (of ??= x.word));
   }
-  return null;
+  if (!lists.length || !of) return null;
+  const words = [...new Set(lists.length > 1 ? lists.flatMap((l) => l.slice(0, 3)) : lists[0])];
+  return { word: of, words };
 }
 
-async function defineOnline(word: string, lang = 'en'): Promise<Definition | null> {
-  return cached(`def2:${lang}:` + word.toLowerCase(), async () => {
+async function defineOnline(word: string, lang = 'en', depth = 0): Promise<Definition | null> {
+  return cached(`def3:${lang}:` + word.toLowerCase(), async () => {
     let failure: unknown = null;
     for (const v of variants(word, lang)) {
       for (const src of [(x: string) => fromDictionaryApi(x, lang), (x: string) => fromWiktionary(x, lang)]) {
         try {
           const d = await src(v);
-          if (d) return d;
+          if (d) return depth < 2 ? withBase(word, d, lang, depth) : d;
         } catch (e) {
           failure = e;
         }
@@ -240,6 +374,30 @@ async function defineOnline(word: string, lang = 'en'): Promise<Definition | nul
     if (failure) throw failure;
     return null;
   });
+}
+
+/** An online entry that only says "gerund of hacer": what hacer means, as well as the meanings the word has of its own. */
+async function withBase(word: string, d: Definition, lang: string, depth: number): Promise<Definition> {
+  const links: { word: string; form: string }[] = [];
+  const own = d.meanings
+    .map((m) => ({
+      ...m,
+      defs: m.defs.filter(({ d: g }) => {
+        const b = baseIn(g);
+        if (!b || b.toLowerCase() === d.word.toLowerCase()) return true;
+        if (!links.some((x) => x.word === b)) links.push({ word: b, form: g.split(/[:\n]/)[0].replace(/\.$/, '') });
+        return false;
+      }),
+    }))
+    .filter((m) => m.defs.length);
+  if (!links.length) return d;
+  const theirs: Meaning[] = [];
+  for (const k of links.slice(0, 2)) {
+    const x = await defineOnline(k.word, lang, depth + 1).catch(() => null);
+    if (x) theirs.push(...x.meanings.slice(0, own.length || links.length > 1 ? 1 : 2).map((m) => ({ ...m, defs: m.defs.slice(0, 2), base: m.base ?? k.word, form: k.form })));
+  }
+  if (!theirs.length) return d;
+  return { ...d, word, meanings: d.meanings[0].defs.some((x) => baseIn(x.d)) ? [...theirs, ...own] : [...own.slice(0, 2), ...theirs, ...own.slice(2)] };
 }
 
 const ROOT_LANGS = 'Ancient Greek|Koine Greek|Byzantine Greek|Greek|New Latin|Late Latin|Medieval Latin|Latin|Old French|Middle French|French|Old English|Middle English|Proto-Indo-European|Proto-Germanic|Old Norse|Arabic|Sanskrit|Italian|Spanish|German|Dutch|Hebrew|Persian';

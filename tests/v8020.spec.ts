@@ -129,10 +129,10 @@ test('dictionary: Spanish stays Spanish, forms lead to their word, translations 
       tr: { run: await t('run'), house: await t('house'), child: await t('child'), tired: await t('tired'), walk: await t('walked'), leaf: await t('leaf'), window: await t('window') },
     };
   });
-  expect(r.insultan.meanings[0].pos).toBe('verbo · insultar');
+  expect(r.insultan.meanings[0]).toMatchObject({ pos: 'verbo', base: 'insultar' });
   expect(r.red.meanings[0].pos).toBe('sustantivo');
   expect(r.vino.meanings[0].defs[0].d).toMatch(/Bebida/);
-  expect(r.vino.meanings.at(-1).pos).toBe('forma de venir');
+  expect(r.vino.meanings.at(-1).base).toBe('venir');
   expect(JSON.stringify(r.desenlace)).not.toMatch(/[₀-₉]/);
   expect(r.tr.run[0]).toBe('correr');
   expect(r.tr.house[0]).toBe('casa');
@@ -164,7 +164,7 @@ test('news for offline: saved on request, read without a connection, never over 
   });
   expect((await st()).n).toBe(0);
   await page.getByRole('tab', { name: /interesante/ }).click();
-  await page.locator('.int-off').click();
+  await page.locator('.int-off, .int-off-end').first().click();
   await expect(page.locator('.int-off')).toContainText('Guardado', { timeout: 20000 });
   const a = await st();
   expect(a.n).toBeGreaterThan(14);

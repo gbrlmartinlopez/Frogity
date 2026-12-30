@@ -111,13 +111,20 @@ async function say(text: string, rate: number): Promise<{ samples: Float32Array;
   return { samples: new Float32Array(data), rate: cfg.audio.sample_rate };
 }
 
+/** Only turning text into sounds is done here when the phone itself runs the voice (the files come from the app). */
+async function sounds(m: { lang: string; wasm: Blob; data: Blob }) {
+  cfg = { audio: { sample_rate: 0 }, espeak: { voice: m.lang }, inference: { noise_scale: 0, length_scale: 1, noise_w: 0 }, speaker_id_map: {} };
+  if (!urls.phWasm) urls = { phWasm: URL.createObjectURL(m.wasm), phData: URL.createObjectURL(m.data) };
+  phon ??= await newPhonemizer();
+}
+
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 let queue: Promise<void> = Promise.resolve();
 /** sentences asked for up to this number were stopped: they are skipped without being made */
 let cancelledUpTo = 0;
 let lastSay = 0;
 ctx.onmessage = (e: MessageEvent) => {
-  const m = e.data as { type: 'init'; id: number; voice: string } | { type: 'say'; id: number; text: string; rate: number } | { type: 'cancel' } | { type: 'bye' };
+  const m = e.data as { type: 'init'; id: number; voice: string } | { type: 'say'; id: number; text: string; rate: number } | { type: 'sounds'; id: number; lang: string; wasm: Blob; data: Blob } | { type: 'phon'; id: number; text: string } | { type: 'cancel' } | { type: 'bye' };
   if (m.type === 'bye') return ctx.close();
   if (m.type === 'cancel') {
     cancelledUpTo = lastSay;
@@ -129,7 +136,11 @@ ctx.onmessage = (e: MessageEvent) => {
       if (m.type === 'init') {
         await load(m.voice);
         ctx.postMessage({ type: 'ready', id: m.id, rtf: await benchmark() });
-      } else {
+      } else if (m.type === 'sounds') {
+        await sounds(m);
+        ctx.postMessage({ type: 'done', id: m.id });
+      } else if (m.type === 'phon') ctx.postMessage({ type: 'ids', id: m.id, ids: await phonemize(m.text) });
+      else {
         if (m.id <= cancelledUpTo) return ctx.postMessage({ type: 'error', id: m.id, message: 'stopped' });
         const t0 = performance.now();
         const r = await say(m.text, m.rate);

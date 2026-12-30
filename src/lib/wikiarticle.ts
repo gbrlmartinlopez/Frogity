@@ -32,7 +32,7 @@ async function getJson<T>(url: string): Promise<T> {
     if (!r.ok) throw new Error(`Wikipedia answered ${r.status}`);
     return r.json() as Promise<T>;
   }
-  throw new Error('Wikipedia is busy right now — try again in a moment.');
+  throw new Error('Wikipedia is busy right now: try again in a moment.');
 }
 
 export async function wikiArticle(title: string): Promise<WikiDoc> {

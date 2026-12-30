@@ -1,6 +1,6 @@
 import { tr, loc } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useStore, streakInfo, dayKey, updateSettings, freezeStatus, COUNT_MS } from '../lib/store';
+import { useStore, streakInfo, dayKey, updateSettings, freezeStatus, COUNT_MS, minutesOf, minutesLeft } from '../lib/store';
 import { fmtMs, glyphFor, legendFor } from '../lib/glyphs';
 import { plantStage } from '../lib/ascii';
 import { lightsFor, renderGlobe } from '../lib/globe';
@@ -29,6 +29,8 @@ const MESSAGES: [number, string][] = [
   [60, 'Sixty days. Few people get here.'],
   [100, 'One hundred days. Legendary, honestly.'],
 ];
+
+const todayLine = (ms: number) => (ms >= 60_000 ? `${minutesOf(ms)} ${tr('min today')}` : ms >= 1000 ? tr('under a minute today') : tr('none today'));
 
 /** The reading globe: spins slowly; one light per day you've read, today’s light blinks. */
 function Globe({ lights, view, onToggle, enter }: { lights: ReturnType<typeof lightsFor>; view: 'globe' | 'plant'; onToggle: () => void; enter?: boolean }) {
@@ -122,7 +124,7 @@ function DayChart({ date, ms, hours, ice, heard = 0 }: { date: Date; ms: number;
           <p className="mono daychart-note">{tr("mostly around ")}{hr(peak)}{tr(" · ")}{Math.round(hours[peak] / 60000)}{tr(" min")}</p>
         </>
       ) : (
-        <p className="mono daychart-note">{tr(ms >= 1000 ? 'no hour-by-hour detail was kept for this day.' : ice ? 'a freeze day kept your streak going.' : 'nothing read — the shelf waited.')}</p>
+        <p className="mono daychart-note">{tr(ms >= 1000 ? 'no hour-by-hour detail was kept for this day.' : ice ? 'a freeze day kept your streak going.' : 'nothing read: the shelf waited.')}</p>
       )}
     </div>
   );
@@ -358,7 +360,7 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
           <div className="bubble-head">
             <span className="bubble-date">{today.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' })}</span>
             <div className="mini-icons" onPointerDown={(e) => e.stopPropagation()}>
-              <button onClick={() => setGoalOpen(true)} aria-label={`Daily goal: ${Math.round(info.today / 60000)} of ${settings.dailyGoal} minutes`}>
+              <button onClick={() => setGoalOpen(true)} aria-label={`Daily goal: ${minutesOf(info.today)} of ${settings.dailyGoal} minutes`}>
                 <Ring value={info.today / goal} size={20} stroke={2.4} />
               </button>
               <span aria-label={tr("Current streak")}>
@@ -414,13 +416,13 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
             <b className="mono">
               {say(lights.length === 1 ? '{n} light on your map' : '{n} lights on your map', { n: lights.length })}</b>
             <span>{lights.length ? 'One for every day you reached your goal.' : 'Reach your daily goal to light the first place.'}</span>
-            <span className="muted">{info.today >= goal ? 'Today’s light is blinking — it joins the map at midnight.' : say('{n} min to today’s light.', { n: Math.max(1, Math.ceil((goal - info.today) / 60000)) })}</span>
+            <span className="muted">{info.today >= goal ? 'Today’s light is blinking: it joins the map at midnight.' : say('{n} min to today’s light.', { n: minutesLeft(info.today, settings.dailyGoal) })}</span>
           </div>
           <div className="bubble-line mono">
             <span>
               <b>{info.current}</b> {tr(info.current === 1 ? 'day in a row' : 'days in a row')}</span>
             <span>
-              <b>{Math.round(info.today / 60000)}</b>{tr("/")}{settings.dailyGoal}{tr(" min today")}</span>
+              <b>{minutesOf(info.today)}</b>{tr("/")}{settings.dailyGoal}{tr(" min today")}</span>
             <span>
               <b>{info.total >= 3_600_000 ? (info.total / 3_600_000).toFixed(1) + 'h' : Math.round(info.total / 60000) + 'm'}</b>{tr(" total")}</span>
           </div>
@@ -494,7 +496,7 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
                   </div>
                   <div className="v">
                     {short(heardAll)}
-                    <small>{(listened[todayKey] ?? 0) >= 60_000 ? `${Math.round((listened[todayKey] ?? 0) / 60000)} ${tr('min today')}` : tr('none today')}</small>
+                    <small>{todayLine(listened[todayKey] ?? 0)}</small>
                   </div>
                 </div>
                 <div className="tile">
@@ -503,7 +505,7 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
                   </div>
                   <div className="v">
                     {short(Math.max(0, info.total - heardAll))}
-                    <small>{Math.max(0, info.today - (listened[todayKey] ?? 0)) >= 60_000 ? `${Math.round(Math.max(0, info.today - (listened[todayKey] ?? 0)) / 60000)} ${tr('min today')}` : tr('none today')}</small>
+                    <small>{todayLine(Math.max(0, info.today - (listened[todayKey] ?? 0)))}</small>
                   </div>
                 </div>
                 <div className="tile freeze" data-ready={fz.available > 0 || undefined}>
@@ -520,7 +522,7 @@ export function StatsBubble({ open, onClose, reward, onRewardDone }: { open: boo
               </div>
               <IconCards longest={info.longest} />
               <div className="ascii-card quote" style={{ marginTop: 10 }}>
-                <pre aria-label={`${quote.text} — ${quote.from}`}>{art}</pre>
+                <pre aria-label={`${quote.text}, ${quote.from}`}>{art}</pre>
                 <div className="msg" style={{ textAlign: 'center' }}>
                   {quote.own ? 'a line from your own shelf' : 'for the days you’d rather not read'}
                 </div>
@@ -570,7 +572,7 @@ function IconCards({ longest: _longest }: { longest: number }) {
       <p className="muted">
         {unlocked
           ? tr('A full week in a row made the frog on the gradient yours: switch between it and the wishing kid at any time.')
-          : `${tr('Reach your goal seven days in a row — a full week — to unlock the frog on the gradient.')} ${Math.min(7, full)}/7`}
+          : `${tr('Reach your goal seven days in a row, a full week, to unlock the frog on the gradient.')} ${Math.min(7, full)}/7`}
       </p>
     </div>
   );

@@ -83,7 +83,7 @@ export function Discover({ onClose, onOpen, initial }: { onClose: () => void; on
       setAdded((a) => ({ ...a, [it.id]: meta.id }));
       toast('Added to your shelf');
     } catch (e) {
-      toast(`Couldn’t download that — ${(e as Error).message || 'no answer'}`);
+      toast(`Couldn’t download that, ${(e as Error).message || 'no answer'}`);
     } finally {
       setAdding((a) => {
         const n = new Set(a);
@@ -216,11 +216,11 @@ export function Discover({ onClose, onOpen, initial }: { onClose: () => void; on
             <button onClick={() => load(1)}>{tr("Try again")}</button>
           </div>
         )}
-        {!loading && !err && !items.length && <div className="disc-load mono muted">{source === 'shop' && !q ? 'search for a title or an author' : 'nothing found — try another word'}</div>}
+        {!loading && !err && !items.length && <div className="disc-load mono muted">{source === 'shop' && !q ? 'search for a title or an author' : 'nothing found: try another word'}</div>}
         {!loading && next && (
           <button className="pill ghost" style={{ margin: '14px auto 30px', display: 'flex' }} onClick={() => load(next)}>{tr("More")}</button>
         )}
-        <p className="disc-fine mono">{tr("Frogity only fetches files these sites offer for free (public-domain and open-access works). Rights and licences are the sites’ own — check the page behind the globe icon if you plan to share anything.")}</p>
+        <p className="disc-fine mono">{tr("Frogity only fetches files these sites offer for free (public-domain and open-access works). Rights and licences are the sites’ own: check the page behind the globe icon if you plan to share anything.")}</p>
       </div>
     </div>
   );

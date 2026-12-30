@@ -263,7 +263,7 @@ export function Saved({ open, onClose, at }: { open: boolean; onClose: () => voi
                 <Icon name="copy" size={16} />
                 {tr('Copy')}
               </button>
-              <button onClick={() => void shareText(`“${h.text.trim()}”\n— ${d?.name ?? ''}${d?.author ? `, ${d.author}` : ''}`)}>
+              <button onClick={() => void shareText(`“${h.text.trim()}”\n- ${d?.name ?? ''}${d?.author ? `, ${d.author}` : ''}`)}>
                 <Icon name="share" size={16} />
                 {tr('Share')}
               </button>

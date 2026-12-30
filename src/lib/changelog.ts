@@ -16,6 +16,43 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    v: '8.0.21',
+    date: '2026-12-30',
+    areas: [
+      {
+        dir: 'listen',
+        items: [
+          { file: 'natural-voice', what: 'Natural voices run on the phone’s own engine: much faster, and the phone’s voice no longer steps in by itself.' },
+          { file: 'ready-ahead', what: 'What comes next is prepared and kept, so a book goes on in its natural voice as soon as you open it again.' },
+          { file: 'voices', what: 'Every voice of the phone is listed once, with a name of its own.' },
+        ],
+      },
+      {
+        dir: 'froggy',
+        items: [
+          { file: 'always-there', what: 'Froggy answers on your phone, from the text itself: summaries, quizzes, cards, hard words. Offline, and never busy.' },
+          { file: 'your-own-ai', what: 'If you want freer answers, add a free AI key of your own in Settings.' },
+        ],
+      },
+      {
+        dir: 'dictionary',
+        items: [
+          { file: 'base-word', what: '“hacía” now shows what “hacer” means: every form leads to its base word, in the language of the sentence.' },
+          { file: 'selection', what: 'The marked word lies exactly on the printed one, whatever text size the phone uses.' },
+        ],
+      },
+      {
+        dir: 'app',
+        items: [
+          { file: 'goal', what: 'The daily goal counts what you have already read today, everywhere the same.' },
+          { file: 'offline-news', what: 'Saving the news for later is offered when you are often without a connection, and stays out of the way when you are not.' },
+          { file: 'back', what: 'Back on the main screen asks before leaving. You can turn that off.' },
+          { file: 'privacy', what: 'The privacy policy opens inside the app. Rating and feedback have a place in Settings.' },
+        ],
+      },
+    ],
+  },
+  {
     v: '8.0.20',
     date: '2026-12-22',
     areas: [
@@ -222,7 +259,7 @@ export const RELEASES: Release[] = [
       {
         dir: 'library',
         items: [
-          { file: 'zim archives', what: 'Open Kiwix ZIM archives — Wikipedia, Wikisource, Project Gutenberg and more, offline. Search the archive and add any article or book to your shelf; the archive itself is read in place, never copied.' },
+          { file: 'zim archives', what: 'Open Kiwix ZIM archives, Wikipedia, Wikisource, Project Gutenberg and more, offline. Search the archive and add any article or book to your shelf; the archive itself is read in place, never copied.' },
         ],
       },
     ],
@@ -480,7 +517,7 @@ export const RELEASES: Release[] = [
         dir: 'liquid',
         items: [
           { file: 'chapters', what: 'New chapters and sections start with space above them, and a break between scenes shows as a short line.' },
-          { file: 'titles', what: 'Only real titles become headings — a line in the middle of a sentence stays in it — and headings are set in your reading font.' },
+          { file: 'titles', what: 'Only real titles become headings, a line in the middle of a sentence stays in it, and headings are set in your reading font.' },
           { file: 'paragraphs', what: 'Sentences no longer break in two where the printed page had a wider gap or turned over.' },
           { file: 'drop-caps', what: 'A large first letter joins its word instead of floating above the paragraph.' },
           { file: 'printed-lines', what: 'Lines printed as pictures are read as text, so Listen reads them too.' },
@@ -506,7 +543,7 @@ export const RELEASES: Release[] = [
       },
       {
         dir: 'shelf',
-        items: [{ file: 'covers', what: 'Covers keep their own shape — tall, square or wide — instead of being cropped.' }],
+        items: [{ file: 'covers', what: 'Covers keep their own shape, tall, square or wide, instead of being cropped.' }],
       },
       {
         dir: 'streak',
@@ -536,7 +573,7 @@ export const RELEASES: Release[] = [
       },
       {
         dir: 'updates',
-        items: [{ file: 'cover-art', what: 'Each update now opens with a work of art or a photograph from the public domain — fifty of them, one after another.' }],
+        items: [{ file: 'cover-art', what: 'Each update now opens with a work of art or a photograph from the public domain, fifty of them, one after another.' }],
       },
     ],
   },
@@ -562,7 +599,7 @@ export const RELEASES: Release[] = [
         dir: 'menus',
         items: [
           { file: 'one-at-a-time', what: 'Menus that slide up show one at a time and never overlap.' },
-          { file: 'pull-to-close', what: 'Pull a menu down to close it — it follows your finger and lets go smoothly.' },
+          { file: 'pull-to-close', what: 'Pull a menu down to close it: it follows your finger and lets go smoothly.' },
           { file: 'margins', what: 'Nothing reaches past the edges.' },
         ],
       },

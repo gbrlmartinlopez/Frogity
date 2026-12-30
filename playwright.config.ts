@@ -8,7 +8,7 @@ export default defineConfig({
     baseURL: 'http://localhost:5174',
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH || undefined,
-      args: ['--no-sandbox'],
+      args: ['--no-sandbox', ...(process.env.CR_ARGS ?? '').split(' ').filter(Boolean)],
     },
   },
   webServer: [

@@ -2,6 +2,12 @@
 // A voice is downloaded once (about 60 MB, plus a one-time ~30 MB speech engine; free, no account) into the app's
 // private storage and then works offline. Synthesis runs in a worker that keeps the voice loaded, and the audio is
 // scheduled sentence by sentence on one timeline, so phrases follow each other without gaps.
+//
+// On Android the phone itself runs the voices (voiceNative.ts); the page only turns the text into sounds. Speech that has been made is
+// kept (speechStore.ts), so the place you left starts at once.
+import { filesOf, moveIn, nativeVoice, pcmOf, readNative, type VoicePlugin } from './voiceNative';
+import { getSpeech, putSpeech, type Speech } from './speechStore';
+
 export type VoiceId = string;
 
 export type Tier = 'light' | 'standard' | 'hd';
@@ -22,9 +28,9 @@ export interface NeuralVoice {
 }
 
 export const TIER_INFO: Record<Tier, { label: string; hint: string }> = {
-  light: { label: 'Light', hint: 'small and very fast — any phone' },
-  standard: { label: 'Standard', hint: 'natural and quick — most phones' },
-  hd: { label: 'HD', hint: 'richest sound — needs a recent phone' },
+  light: { label: 'Light', hint: 'small and very fast, any phone' },
+  standard: { label: 'Standard', hint: 'natural and quick, most phones' },
+  hd: { label: 'HD', hint: 'richest sound: needs a recent phone' },
 };
 
 /**
@@ -266,16 +272,38 @@ async function runtimeReady() {
   }
 }
 
+/** every reader of a voice file that is on the phone is ready too */
+const withReaders = (models: string[]) => [...models, ...NEURAL_VOICES.filter((v) => v.id.includes('#') && models.includes(modelOf(v.id))).map((v) => v.id)];
+const PH = ['piper_phonemize.wasm', 'piper_phonemize.data'];
+/** voices an earlier version kept in the page's own store */
+const pageVoices = async () => {
+  const out: string[] = [];
+  try {
+    const d = await dir('piper');
+    for await (const k of d.keys()) if (k.endsWith('.onnx') && (await sizeOf(d, k)) > 1_000_000 && (await sizeOf(d, `${k}.json`)) > 0) out.push(k.slice(0, -5));
+  } catch {
+    /* none */
+  }
+  return out;
+};
+
 /** Voices that are fully installed (voice files and the speech engine). */
 export async function neuralStored(): Promise<string[]> {
+  const nat = await nativeVoice();
+  if (nat) {
+    try {
+      const f = await filesOf(nat);
+      const old = await runtimeReady();
+      if (!old && !PH.every((n) => f.get(n))) return [];
+      const own = [...f].filter(([n, size]) => n.endsWith('.onnx') && size > 1_000_000 && f.get(`${n}.json`)).map(([n]) => n.slice(0, -5));
+      return withReaders([...new Set([...own, ...(old ? await pageVoices() : [])])]);
+    } catch {
+      return [];
+    }
+  }
   try {
     if (!(await runtimeReady())) return [];
-    const d = await dir('piper', true);
-    const out: string[] = [];
-    for await (const k of d.keys()) if (k.endsWith('.onnx') && (await sizeOf(d, k)) > 1_000_000 && (await sizeOf(d, `${k}.json`)) > 0) out.push(k.slice(0, -5));
-    // every reader of a voice file that is on the phone is ready too
-    for (const v of NEURAL_VOICES) if (v.id.includes('#') && out.includes(modelOf(v.id))) out.push(v.id);
-    return out;
+    return withReaders(await pageVoices());
   } catch {
     return [];
   }
@@ -336,13 +364,31 @@ export function neuralDownload(voice: VoiceId, onProgress: (fraction: number) =>
     const subs = new Set<(f: number) => void>();
     const tell = (f: number) => subs.forEach((s) => s(f));
     const p = (async () => {
+      const bases = [`${HF}/${voicePath(id)}.onnx`, `${HF2}/${voicePath(id)}.onnx`];
+      const nat = await nativeVoice();
+      if (nat) {
+        // by the app itself: it goes on where it was cut off, also with Frogity in the background
+        const have = await filesOf(nat);
+        const files = [
+          ...((await runtimeReady()) ? [] : RUNTIME.filter((f) => PH.includes(f.name))),
+          { name: `${id}.onnx.json`, urls: bases.map((b) => `${b}.json`) },
+          { name: `${id}.onnx`, urls: bases },
+        ].filter((f) => !have.get(f.name));
+        const total = (files.some((f) => PH.includes(f.name)) ? 18_700_000 : 0) + (NEURAL_VOICES.find((v) => modelOf(v.id) === id)?.mb ?? 63) * 1_000_000;
+        const h = await nat.addListener('progress', (e) => e.key === id && tell(Math.min(0.99, e.got / total)));
+        try {
+          await nat.download({ key: id, files });
+        } finally {
+          void h.remove();
+        }
+        return tell(1);
+      }
       const needRt = !(await runtimeReady());
       const total = (needRt ? 29_300_000 : 0) + (NEURAL_VOICES.find((v) => modelOf(v.id) === id)?.mb ?? 63) * 1_000_000;
       let got = 0;
       const bump = (n: number) => tell(Math.min(0.99, (got += n) / total));
       if (needRt) await ensureRuntime(bump);
       const d = await dir('piper', true);
-      const bases = [`${HF}/${voicePath(id)}.onnx`, `${HF2}/${voicePath(id)}.onnx`];
       await save(d, `${id}.onnx.json`, bases.map((b) => `${b}.json`), bump);
       await save(d, `${id}.onnx`, bases, bump);
       tell(1);
@@ -360,6 +406,8 @@ export const neuralDownloading = (id: VoiceId) => inflight.has(modelOf(id));
 /** Removes a voice's file (and with it every reader that shares it). */
 export async function neuralRemove(voice: VoiceId) {
   const id = modelOf(voice);
+  const nat = await nativeVoice();
+  if (nat) await nat.remove({ names: [`${id}.onnx`, `${id}.onnx.json`] }).catch(() => {});
   try {
     const d = await dir('piper');
     await d.removeEntry(`${id}.onnx`).catch(() => {});
@@ -388,6 +436,7 @@ export class NeuralEngine {
         if (!t) return;
         this.waits.delete(m.id);
         if (m.type === 'error') t.fail(new Error(m.message));
+        else if (m.type === 'ids') t.ok({ ids: (m as { ids?: number[] }).ids } as never);
         else if (m.type === 'ready') t.ok({ rtf: m.rtf ?? 0 });
         else t.ok(m.samples ? { samples: m.samples, rate: m.rate!, ms: m.ms } : undefined);
       };
@@ -406,6 +455,49 @@ export class NeuralEngine {
       this.worker().postMessage({ ...msg, id });
     });
   }
+  /** the phone's own engine, once it has the voice loaded */
+  private nat: { p: VoicePlugin; name: string; sid: number; scales: [number, number, number]; rate: number } | null = null;
+  private natGen = 0;
+  private natLast: Promise<unknown> = Promise.resolve();
+  private async initNative(p: VoicePlugin, voice: VoiceId): Promise<{ rtf: number }> {
+    const [id, speaker] = voice.split('#');
+    const name = `${id}.onnx`;
+    // a voice an earlier version kept in the page's store moves to the app's (once), and leaves its room there free
+    if (!(await filesOf(p)).get(name)) {
+      const d = await dir('piper');
+      for (const n of [`${name}.json`, name]) await moveIn(p, n, await (await d.getFileHandle(n)).getFile());
+      for (const n of [`${name}.json`, name]) await d.removeEntry(n).catch(() => {});
+    }
+    const { config } = await p.load({ name }).catch(async (e: Error) => {
+      // the file itself is damaged: let it go, so it is downloaded again
+      if (/protobuf|parsing|INVALID_GRAPH|corrupt/i.test(e.message)) await neuralRemove(voice);
+      throw e;
+    });
+    const cfg = JSON.parse(config) as { audio: { sample_rate: number }; espeak: { voice: string }; inference: { noise_scale: number; length_scale: number; noise_w: number }; speaker_id_map?: Record<string, number> };
+    const have = await filesOf(p);
+    const part = async (n: string) => (have.get(n) ? new Blob([await readNative(p, n)]) : await (await (await dir('piper-rt')).getFileHandle(n)).getFile());
+    await this.call({ type: 'sounds', lang: cfg.espeak.voice, wasm: await part(PH[0]), data: await part(PH[1]) });
+    this.nat = { p, name, sid: speaker ? cfg.speaker_id_map?.[speaker] ?? 0 : 0, scales: [cfg.inference.noise_scale, cfg.inference.length_scale, cfg.inference.noise_w], rate: cfg.audio.sample_rate };
+    // the first piece of all is slower than the rest (memory); the second says how fast this phone is
+    await this.natSay('Ready.', 1);
+    const r = await this.natSay('The quick brown fox jumps over the lazy dog, and then it sleeps.', 1);
+    return { rtf: Math.max(0.02, (r.ms ?? 0) / 1000 / (r.samples.length / r.rate)) };
+  }
+  /** One piece at a time; pieces that were given up while they waited are not made. */
+  private natSay(text: string, rate: number): Promise<Speech> {
+    const n = this.nat!;
+    const gen = this.natGen;
+    const job = this.natLast.then(async () => {
+      if (gen !== this.natGen) throw new Error('stopped');
+      const t0 = performance.now();
+      const { ids } = await this.call<{ ids: number[] }>({ type: 'phon', text });
+      if (gen !== this.natGen) throw new Error('stopped');
+      const r = await n.p.run({ name: n.name, ids, sid: n.sid, scales: [n.scales[0], n.scales[1] / rate, n.scales[2]] });
+      return { samples: pcmOf(r.pcm), rate: n.rate, ms: performance.now() - t0 };
+    });
+    this.natLast = job.catch(() => {});
+    return job;
+  }
   isReady(voice: VoiceId) {
     return this.voice === voice;
   }
@@ -413,10 +505,18 @@ export class NeuralEngine {
     if (this.voice === voice) return;
     // asked again while it is loading: wait for the same load
     if (this.loading?.voice === voice) return this.loading.p;
-    const p = this.call<{ rtf: number }>({ type: 'init', voice }).then((r) => {
+    const p = (async () => {
+      const nat = await nativeVoice();
+      const r = nat ? await this.initNative(nat, voice) : await this.call<{ rtf: number }>({ type: 'init', voice });
       this.voice = voice;
       this.rtf = r.rtf;
-    });
+      try {
+        localStorage.setItem('voice:rtf', r.rtf.toFixed(3));
+      } catch {
+        /* private mode */
+      }
+      console.debug(`[studio] ${voice} ready · ${nat ? 'phone' : 'page'} engine · rtf ${r.rtf.toFixed(2)}`);
+    })();
     this.loading = { voice, p };
     try {
       await p;
@@ -425,15 +525,32 @@ export class NeuralEngine {
     }
   }
   /** speech made lately, ready to be used again: what was prepared before Listen was pressed, and what a skip back asks for */
-  private made = new Map<string, { samples: Float32Array; rate: number; ms?: number }>();
-  private making = new Map<string, Promise<{ samples: Float32Array; rate: number; ms?: number }>>();
-  say(text: string, rate: number): Promise<{ samples: Float32Array; rate: number; ms?: number }> {
-    const key = `${this.voice}|${rate}|${text}`;
+  private made = new Map<string, Speech>();
+  private making = new Map<string, Promise<Speech>>();
+  /** Is this piece already made (so it can be heard before the voice is even loaded)? */
+  async has(voice: VoiceId, text: string, rate: number): Promise<boolean> {
+    const key = `${voice}|${rate}|${text}`;
+    if (this.made.has(key)) return true;
+    const kept = await getSpeech(key);
+    if (kept) this.made.set(key, kept);
+    return !!kept;
+  }
+  say(text: string, rate: number, voice: VoiceId = this.voice): Promise<Speech> {
+    const key = `${voice}|${rate}|${text}`;
     const had = this.made.get(key);
     if (had) return Promise.resolve(had);
     const now = this.making.get(key);
     if (now) return now;
-    const p = this.make(text, rate).then((r) => {
+    const gen = this.natGen;
+    const p = (async () => {
+      const kept = await getSpeech(key);
+      if (kept) return kept;
+      if (this.voice !== voice) await this.init(voice);
+      if (gen !== this.natGen) throw new Error('stopped');
+      const r = await this.make(text, rate);
+      void putSpeech(key, r);
+      return r;
+    })().then((r) => {
       this.made.set(key, r);
       // about three minutes of speech at most (some 15 MB), the oldest let go first
       let n = 0;
@@ -451,7 +568,7 @@ export class NeuralEngine {
     return p;
   }
   private make(text: string, rate: number) {
-    const job = this.call<{ samples: Float32Array; rate: number; ms?: number }>({ type: 'say', text, rate });
+    const job = this.nat ? this.natSay(text, rate) : this.call<Speech>({ type: 'say', text, rate });
     // a piece that takes this long means the engine is stuck (a phone short of memory, a worker that died quietly):
     // start the engine afresh and say so, instead of waiting for ever
     let timer = 0;
@@ -465,6 +582,7 @@ export class NeuralEngine {
   }
   /** Stops at once: sentences waiting are dropped (the one being made finishes, and its result is ignored). */
   cancel() {
+    this.natGen++;
     if (!this.w) return;
     this.making.clear();
     this.w.postMessage({ type: 'cancel' });
@@ -479,12 +597,19 @@ export class NeuralEngine {
     this.w?.terminate();
     this.w = null;
     this.voice = '';
+    this.natGen++;
+    this.natLast = Promise.resolve();
+    void this.nat?.p.unload().catch(() => {});
+    this.nat = null;
     this.loading = null;
     this.making.clear();
     this.waits.forEach((t) => t.fail(new Error('stopped')));
     this.waits.clear();
   }
 }
+
+/** How long the pieces are after the first few: the same for the same phone, so pieces made earlier fit. */
+export const pieceSize = () => (Number(localStorage.getItem('voice:rtf') ?? 0) > 0.6 ? 170 : 300);
 
 /** One engine for the whole app: the voice stays loaded between books, so Listen starts at once. */
 export const sharedEngine = new NeuralEngine();

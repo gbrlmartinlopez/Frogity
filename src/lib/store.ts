@@ -204,6 +204,10 @@ export async function addReading(ms: number, docId?: string, heard = false) {
   }
 }
 
+/** whole minutes read, and whole minutes still to go: everywhere the same, so that "1 min read" and "none today" never meet */
+export const minutesOf = (ms: number) => Math.floor(ms / 60_000);
+export const minutesLeft = (ms: number, goalMin: number) => Math.max(0, goalMin - minutesOf(ms));
+
 /** A day "counts" once you have read for at least a minute. */
 export const COUNT_MS = 60_000;
 
@@ -267,7 +271,7 @@ export function freezeStatus(f: FreezeState = state.freeze) {
 export function earnBlock(): { ok: boolean; blocks: number; freeze: boolean; reason?: string } {
   const f = state.freeze;
   const today = dayKey();
-  if (f.blockDay === today) return { ok: false, blocks: f.blocks ?? 0, freeze: false, reason: 'You already won today’s block — come back tomorrow for another.' };
+  if (f.blockDay === today) return { ok: false, blocks: f.blocks ?? 0, freeze: false, reason: 'You already won today’s block: come back tomorrow for another.' };
   const blocks = (f.blocks ?? 0) + 1;
   if (blocks >= 5) {
     saveFreeze({ ...f, blocks: 0, blockDay: today, bonus: f.bonus + 1 });

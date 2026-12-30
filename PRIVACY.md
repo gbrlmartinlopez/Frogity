@@ -1,6 +1,6 @@
-# Privacy Policy — Frogity
+# Privacy Policy: Frogity
 
-*Last updated: 15 December 2026.*
+*Last updated: 30 December 2026.*
 
 **Summary:** Frogity is a reading app. It has no accounts, no ads, no analytics and no crash-reporting tools. Your library stays on your phone. The app only uses the internet for the features described below, and most of them only when you use them.
 
@@ -12,7 +12,8 @@ Everything about you and your reading stays on your phone and is never sent to u
 - reading streaks and freeze days
 - your age, your daily goal and your settings
 - form details and the signature you choose to save
-- downloaded dictionaries and voices
+- downloaded dictionaries and voices, and speech already prepared by them
+- your AI key, if you add one (it is left out of backups)
 
 We (the developer) have no servers that receive this data. Uninstalling the app deletes it.
 
@@ -27,11 +28,13 @@ Files you open "in place" through Android's file picker are not copied; the app 
 | Interesting tab, news, markets, world and sports (only when you open them) | Nothing about you. The app downloads public headlines, figures and pictures. The news shown follows the country chosen in the app; your location is never read. | GitHub Pages (a shared daily file), Wikipedia and Wikidata, the news outlets' public feeds and Google News, Yahoo Finance (market figures), World Bank, TheSportsDB, Nager.Date and OpenHolidays (public holidays), Frankfurter (exchange rates), flagcdn (flags), and image servers such as Wikimedia Commons, The Met and NASA |
 | Choose a cover | The book's title and author, as a search | Openverse, Open Library |
 | Find free books | Your search words; the file you pick is then downloaded | Project Gutenberg, Internet Archive, arXiv, Europe PMC, OpenStax, Google Books, Open Library |
-| Froggy, the AI reading companion, and character summaries (optional) | Your question, the document's title, the recent conversation and a few short excerpts of the open document (for a character summary: the character's name and short quotes). Answers come from an AI language model and can be wrong. Do not enter sensitive information. | Pollinations (a third-party AI service; its own terms apply) |
+| Froggy, the reading companion | Nothing. Its answers, quizzes and cards are made on the phone from the text itself | Nobody |
+| AI answers and character summaries (optional, off unless you add an AI key of your own in Settings) | Your question, the document's title, the last few messages and a few short excerpts of the open document (for a character summary: the character's name and short quotes), with your key. Answers come from an AI language model and can be wrong. Do not enter sensitive information. | The service your key belongs to: Google (Gemini API) or Groq. Their own terms apply |
+| Save the news to read offline (optional) | Nothing about you. The day's articles and pictures are fetched as if you had opened them | The news outlets shown on each story |
 | Send feedback or report an AI answer (optional) | Only what you choose to email, from your own email app | Our support mailbox |
-| Rate on Google Play (optional) | Nothing from the app; the Play Store page opens | Google Play |
+| Rate on Google Play (optional) | Nothing from the app; Google Play's own rating card or the Play Store page opens | Google Play |
 
-These services have their own privacy policies and may log requests, for example IP addresses. We do not control that. Do not use Froggy with documents that contain confidential or personal information.
+These services have their own privacy policies and may log requests, for example IP addresses. We do not control that. If you add an AI key, do not ask about documents that contain confidential or personal information.
 
 ## Notifications, widgets and background work
 - **Reminders** are notifications created on your phone; nothing is sent to a server.
@@ -52,7 +55,7 @@ We do not run servers that store your data. We do not show advertising, build ad
 The app does not use your location, contacts, microphone or accounts. Photos and scans are only the ones you choose or take yourself, and their text is recognised on the phone.
 
 ## Children
-The app is not directed to children under 13. The AI feature is intended for users aged 13 and older.
+The app is not directed to children under 13. The optional AI feature is intended for users aged 13 and older.
 
 ## Your rights
 We hold no personal data about you, so there is nothing for us to export or delete. Uninstalling the app removes everything stored on your phone. For requests about the third-party services above, contact them directly.

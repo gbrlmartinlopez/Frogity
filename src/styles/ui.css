@@ -3888,3 +3888,68 @@
 
 /* the line under an AI answer: says it is AI and lets it be reported */
 .ai-report { display: block; margin: 6px 0 2px; padding: 4px 0; background: none; border: 0; color: var(--muted, #888); font-size: 11px; letter-spacing: .02em; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); cursor: pointer; }
+
+/* the page ends above the library's buttons: nothing is half covered by them */
+.dock::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  top: -34px;
+  bottom: calc(-1 * (var(--safe-b) + 14px));
+  background: linear-gradient(to bottom, transparent, var(--bg) 30px);
+  pointer-events: none;
+}
+.exit-ask p {
+  margin: 0 4px 10px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.exit-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.froggy-key {
+  padding: 2px 4px 12px;
+}
+.froggy-key ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.froggy-key ol button {
+  font-weight: 600;
+  text-decoration: underline;
+}
+.froggy-key-in {
+  display: flex;
+  gap: 8px;
+}
+.froggy-key-in .pill {
+  flex: none;
+  height: 50px;
+}
+.froggy-key > .mono {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.privacy h2 {
+  margin: 22px 0 8px;
+  font-size: 17px;
+}
+.privacy ul {
+  margin: 4px 0 12px;
+  padding-left: 18px;
+}
+.privacy li {
+  margin: 3px 0;
+}

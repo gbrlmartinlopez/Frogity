@@ -31,7 +31,7 @@ function EventRow({ e, onOpen, flag }: { e: WorldEvent; onOpen: (e: WorldEvent) 
           {flag && <Flag cc={flag} size={14} />} {e.w}{tr(" · ")}{dateLabel(e)}
         </small>
         <span className="wev-tags">
-          <span className={`wev-c mono${!over && (isOn(e) || daysTo(e) <= 7) ? ' hot' : ''}`}>{over ? `ended ${Math.abs(daysTo(e))} days ago` : countdown(e)}</span>
+          <span className={`wev-c mono${!over && (isOn(e) || daysTo(e) <= 7) ? ' hot' : ''}`}>{over ? `ended ${Math.abs(daysTo(e))} ${Math.abs(daysTo(e)) === 1 ? 'day' : 'days'} ago` : countdown(e)}</span>
           {e.level && <span className="wtag mono">{e.level}</span>}
           {isMidterms(e) && <span className="wtag mono live">{tr("interactive")}</span>}
         </span>

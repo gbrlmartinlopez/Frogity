@@ -38,27 +38,44 @@ export async function fitText(page: PDFPageProxy, items: Item[], divs: HTMLEleme
   }));
   // (the browser may still be unpacking them)
   await Promise.all([...fonts.values()].map((f) => document.fonts.load(`16px ${f}`).catch(() => [])));
-  const widths = await drawnWidths(page, alive);
   if (!alive() || !fonts.size) return;
-  const bad = new Map([...fonts].map(([n, f]) => [n, misfits(f, widths.get(n))]));
-  type Row = { el: HTMLElement; was: string; scale: number; gaps: number; chars: number; target: number; bad?: Map<string, number>; size: number };
+  type Row = { el: HTMLElement; font: string; name: string; was: string; gaps: number; chars: number; target: number; size: number; text: string };
   const rows: Row[] = [];
-  // all the reads together, then all the writes, twice: the page is laid out two times, not once per line
+  // all the reads together, then all the writes: the page is laid out once or twice, not once per line
   divs.forEach((el, i) => {
-    const f = fonts.get(texts[i].fontName ?? '');
+    const name = texts[i].fontName ?? '';
+    const font = fonts.get(name);
     const s = texts[i].str ?? '';
-    if (!f || s.length < 2 || !el.isConnected) return;
+    if (!font || s.length < 2 || !el.isConnected) return;
     const scale = Number(el.style.getPropertyValue('--scale-x')) || 1;
-    rows.push({ el, was: el.style.fontFamily, scale, gaps: (s.trimEnd().match(/[ \u00a0]/g) ?? []).length, chars: [...s].length, target: el.offsetWidth ? widthOf(el) * scale : 0, bad: bad.get(texts[i].fontName ?? ''), size: parseFloat(getComputedStyle(el).fontSize) || 0 });
-    (el as HTMLElement & { fit?: string }).fit = f;
+    rows.push({ el, font, name, was: el.style.fontFamily, gaps: (s.trimEnd().match(/[ \u00a0]/g) ?? []).length, chars: [...s].length, target: el.offsetWidth ? widthOf(el) * scale : 0, size: parseFloat(getComputedStyle(el).fontSize) || 0, text: el.textContent ?? '' });
   });
-  for (const r of rows) r.el.style.fontFamily = `${(r.el as HTMLElement & { fit?: string }).fit}, ${r.was}`;
-  const now = rows.map((r) => widthOf(r.el));
-  rows.forEach((r, i) => {
-    const w = now[i];
+  // at once with the page's fonts, which already puts the words in their places…
+  fitRows(rows, new Map());
+  // …and once more when the page has been drawn, for the letters the browser measures differently from it
+  const widths = await drawnWidths(page, alive);
+  if (!alive()) return;
+  const bad = new Map([...fonts].map(([n, f]) => [n, misfits(f, widths.get(n))]));
+  const sel = getSelection();
+  fitRows(
+    rows.filter((r) => bad.get(r.name)?.size && r.el.isConnected && !(sel && !sel.isCollapsed && sel.containsNode(r.el, true))), // (never under a selection)
+    bad,
+  );
+
+  function fitRows(list: Row[], bad: Map<string, Map<string, number>>) {
+    for (const r of list) {
+      const st = r.el.style;
+      st.fontFamily = `${r.font}, ${r.was}`;
+      st.wordSpacing = st.letterSpacing = '';
+      if (r.el.childElementCount) r.el.textContent = r.text;
+    }
+    const now = list.map((r) => widthOf(r.el));
+    list.forEach((r, i) => fitRow(r, now[i], bad.get(r.name)));
+  }
+  function fitRow(r: Row, w: number, bad: Map<string, number> | undefined) {
     // words with letters the browser gets wrong are brought back to their own width first
-    const s = r.el.textContent ?? '';
-    const off = r.bad?.size ? s.split(/(\s+)/).map((t) => excess(t, r.bad!) * r.size) : [];
+    const s = r.text;
+    const off = bad?.size ? s.split(/(\s+)/).map((t) => excess(t, bad) * r.size) : [];
     const left = r.target - (w - off.reduce((a, b) => a + b, 0));
     const st = r.el.style;
     // not a match (glyphs the font does not name, an odd encoding): as it was
@@ -79,7 +96,7 @@ export async function fitText(page: PDFPageProxy, items: Item[], divs: HTMLEleme
       );
     if (r.gaps) st.wordSpacing = `${left / r.gaps}px`;
     else st.letterSpacing = `${left / r.chars}px`;
-  });
+  }
 }
 
 /**

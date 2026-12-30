@@ -77,7 +77,7 @@ function Timeline({ e }: { e: WorldEvent }) {
       </div>
       <div className="wd-bar-l mono">
         <span>{new Date(a).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })}</span>
-        <span>{now > b ? 'over' : now < a ? `${daysTo(e)} days to go` : `${done}% · ${left} days left`}</span>
+        <span>{now > b ? 'over' : now < a ? `${daysTo(e)} ${daysTo(e) === 1 ? 'day' : 'days'} to go` : `${done}% · ${left} ${left === 1 ? 'day' : 'days'} left`}</span>
         <span>{new Date(b).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: '2-digit' })}</span>
       </div>
       {show !== null && ph[show] && (

@@ -1,7 +1,7 @@
 import { tr } from '../lib/i18n';
 import { prefetch } from '../lib/pdfCache';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useStore, removeDoc, patchDoc, streakInfo, dayKey, COUNT_MS } from '../lib/store';
+import { useStore, removeDoc, patchDoc, streakInfo, dayKey, COUNT_MS, minutesOf, minutesLeft } from '../lib/store';
 import { coverUrl, coverInfo, ago, formatSize, getFile } from '../lib/library';
 import { KIND_LABEL } from '../lib/formats/detect';
 import type { DocMeta } from '../lib/types';
@@ -289,7 +289,7 @@ export function Library({
           <div className="empty">
             <pre>{ASCII.shelf}</pre>
             <h2>{tr("A place to read")}</h2>
-            <p>{tr("PDFs, books, documents, sheets, scans — opened beautifully, read comfortably, no paywalls.")}</p>
+            <p>{tr("PDFs, books, documents, sheets, scans, opened beautifully, read comfortably, no paywalls.")}</p>
             <div className="empty-actions">
               <button className="pill" onClick={onAdd}>
                 <Icon name="plus" size={18} />{tr(" Add a file")}</button>
@@ -318,9 +318,9 @@ export function Library({
               <div className="hero-text" key={hero.id} style={{ animation: 'fade .35s' }}>
                 <div className="q">
                   <b>{tr("“")}{hero.name}{tr("”")}</b>
-                  {hero.author ? ` — ${hero.author}` : ''}
+                  {hero.author ? ` · ${hero.author}` : ''}
                 </div>
-                <div className="hint">{hero.finished ? '(finished — read it again?)' : hero.progress > 0.01 ? `(${Math.round(hero.progress * 100)}% in, keep going!)` : '(tap to read)'}</div>
+                <div className="hint">{hero.finished ? '(finished, read it again?)' : hero.progress > 0.01 ? `(${Math.round(hero.progress * 100)}% in, keep going!)` : '(tap to read)'}</div>
               </div>
             )}
             <div className="hero-cta">
@@ -352,7 +352,7 @@ export function Library({
           </button>
           <div className="t">
             <b>{streak.current}{tr(" day")}{streak.current === 1 ? '' : 's'}</b>
-            <span>{todayMs >= goal ? 'today’s page is turned.' : `${Math.max(1, Math.ceil((goal - todayMs) / 60000))} min to today’s goal`}</span>
+            <span>{todayMs >= goal ? 'today’s page is turned.' : todayMs >= 60_000 ? `${minutesOf(todayMs)} min read · ${minutesLeft(todayMs, settings.dailyGoal)} to go` : `${settings.dailyGoal} min to today’s goal`}</span>
           </div>
           <div className="blocks" aria-label={tr("Last 14 days")}>
             {last14.slice(-10).map((on, i) => (
@@ -408,7 +408,7 @@ export function Library({
           <div className="shelf">
             {list.length === 0 && (
               <div style={{ padding: 30, textAlign: 'center' }} className="mono muted">
-                {query ? `nothing on your shelf matches “${query.length > 24 ? query.slice(0, 24) + '…' : query}”` : filter === 'done' ? 'nothing finished yet' : filter === 'reading' ? 'nothing in progress — open a book to start' : filter === 'all' ? 'nothing here yet' : 'nothing of this kind on your shelf yet'}
+                {query ? `nothing on your shelf matches “${query.length > 24 ? query.slice(0, 24) + '…' : query}”` : filter === 'done' ? 'nothing finished yet' : filter === 'reading' ? 'nothing in progress: open a book to start' : filter === 'all' ? 'nothing here yet' : 'nothing of this kind on your shelf yet'}
               </div>
             )}
             {list.map((d) => (

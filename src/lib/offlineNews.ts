@@ -43,6 +43,35 @@ export function useOfflineNews(): DayState {
 /** can this story be read in full without a connection? */
 export const isSaved = (s: Pick<Story, 'sources'>) => s.sources.some((x) => keys.has('a:' + x.url));
 
+// ------------------------------------------------------------------ who needs it
+/** The days on which the app was used without a connection (the last three weeks of them). */
+const OFF = 'news:offdays';
+const offDays = (): string[] => {
+  try {
+    return (JSON.parse(localStorage.getItem(OFF) ?? '[]') as string[]).filter((d) => Date.now() - Date.parse(d) < 21 * 864e5);
+  } catch {
+    return [];
+  }
+};
+export function noteOffline() {
+  if (navigator.onLine !== false) return;
+  const d = new Date().toISOString().slice(0, 10);
+  const l = offDays();
+  if (!l.includes(d)) localStorage.setItem(OFF, JSON.stringify([...l, d]));
+}
+const LATER = 'news:later';
+export const hideOffer = () => localStorage.setItem(LATER, String(Date.now()));
+/**
+ * Is saving the day worth offering at the top of the page? Only to someone it would help: the phone has been without a connection
+ * lately, it is saving data, or the connection is a slow one. Whoever is always online never sees it there.
+ */
+export function wantsOffline(): boolean {
+  const c = (navigator as unknown as { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+  if (navigator.onLine === false) return true;
+  if (Date.now() - Number(localStorage.getItem(LATER) ?? 0) < 30 * 864e5) return false;
+  return offDays().length > 0 || !!c?.saveData || /2g|3g/.test(c?.effectiveType ?? '');
+}
+
 const onCell = () => (navigator as unknown as { connection?: { type?: string } }).connection?.type === 'cellular';
 
 /** A picture made small enough to keep: at most 640 pixels wide, usually 20 to 50 KB. */
@@ -161,8 +190,10 @@ export async function setOfflineNews(on: boolean) {
 
 /** Saves the day whenever there is a chance: when the app opens or comes back, when the connection does, and every so often. */
 export function watchOfflineNews(): () => void {
+  noteOffline();
+  window.addEventListener('offline', noteOffline);
   const go = () => void saveDay().catch((e) => console.warn('the day was not saved', e));
-  const back = () => document.visibilityState === 'visible' && go();
+  const back = () => document.visibilityState === 'visible' && (noteOffline(), go());
   const t = window.setTimeout(() => (void sweepOld(), go()), 5000);
   const iv = window.setInterval(go, 20 * 60_000);
   window.addEventListener('online', go);
@@ -171,6 +202,7 @@ export function watchOfflineNews(): () => void {
     clearTimeout(t);
     clearInterval(iv);
     window.removeEventListener('online', go);
+    window.removeEventListener('offline', noteOffline);
     document.removeEventListener('visibilitychange', back);
   };
 }

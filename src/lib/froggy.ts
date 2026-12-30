@@ -37,7 +37,7 @@ export function moodFor(seed: string, among: Mood[] = ['happy', 'bigSmile', 'win
 
 /** What Froggy says when it has nothing better to say: a few lines for each situation, picked by a seed. */
 export const LINES = {
-  hello: ['Ribbit. Ask me anything about what you are reading.', 'I read it too. What would you like to know?', 'Hop in — what shall we look at?'],
+  hello: ['Ribbit. Ask me anything about what you are reading.', 'I read it too. What would you like to know?', 'Hop in: what shall we look at?'],
   thinking: ['hmm…', 'let me look…', 'one moment…', 'reading closely…'],
   sorry: ['That did not work. Try once more?', 'My pond lost signal. Again?'],
   tired: ['Froggy needs a nap until midnight.', 'That is all my free answers for today.'],

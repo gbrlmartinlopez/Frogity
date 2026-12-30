@@ -50,7 +50,7 @@ export function Play() {
           </div>
         </div>
         <Blocks n={Math.min(4, fz.blocks)} big />
-        <p className="mono">{won ? 'today’s block is won — another tomorrow' : `${fz.blocks}/5 · a block comes only when Froggy reaches the top`}</p>
+        <p className="mono">{won ? 'today’s block is won: another tomorrow' : `${fz.blocks}/5 · a block comes only when Froggy reaches the top`}</p>
         <div className="play-freeze">
           <span>
             <b>{fz.available}</b>{tr(" freeze day")}{fz.available === 1 ? '' : 's'}{tr(" ready")}</span>
@@ -136,7 +136,7 @@ function Run({ variant, onClose }: { variant: Variant; onClose: () => void }) {
         if (r.ok) {
           freeze = r.freeze;
           fresh = r.freeze ? 4 : before;
-          block = r.freeze ? 'Four blocks, then the ~ — a freeze day is yours.' : `A block for your freeze day · ${r.blocks}/5`;
+          block = r.freeze ? 'Four blocks, then the ~, a freeze day is yours.' : `A block for your freeze day · ${r.blocks}/5`;
           if (r.freeze) toast('You won a freeze day', 'award');
         } else block = r.reason;
       }
@@ -189,7 +189,7 @@ function Run({ variant, onClose }: { variant: Variant; onClose: () => void }) {
           <p>{result.text}</p><p className="mono">Climb time · {Math.floor(seconds/60)}:{String(seconds%60).padStart(2, '0')}</p><p className="mono">{practice ? 'Practice complete · try a daily climb when ready' : `${stats.wins} wins in ${stats.played} completed climbs`}</p>
           {result.freeze && <div className="freeze-card mono">{tr("~ a freeze day keeps a streak alive over a missed day")}</div>}
           {result.block && <p className="blockmsg mono">{result.block}</p>}
-          {!result.win && <p className="blockmsg mono">{tr("no block — only the top counts")}</p>}
+          {!result.win && <p className="blockmsg mono">{tr("no block: only the top counts")}</p>}
           <Blocks n={Math.min(4, freezeStatus().blocks)} fresh={result.fresh} big />
           <div className="det-act" style={{ justifyContent: 'center' }}>
             <button className="pill" onClick={again}>

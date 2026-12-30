@@ -77,10 +77,10 @@ export function LiquidStatus({ prep, pages, onRetry, onPages, compact }: { prep:
       </div>
       <PixelBar value={prep.progress} cells={24} />
       <small className="mono">
-        {prep.info || (pages ? `${pages} pages` : 'starting')}
+        {prep.info || (pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'starting')}
         {eta(prep.eta)}
       </small>
-      {!compact && <p>{tr("New pages appear here by themselves as they’re ready — keep reading. Listen opens once the whole book is done.")}</p>}
+      {!compact && <p>{tr("New pages appear here by themselves as they’re ready: keep reading. Listen opens once the whole book is done.")}</p>}
     </div>
   );
 }
@@ -105,7 +105,7 @@ export function LiquidIntro({ open, prep, onClose, onTry }: { open: boolean; pre
           </div>
           <div>
             <b>{tr("Takes a while")}</b>
-            <span>{tr("When the pages are photos or scans, Frogity reads each page letter by letter — on your phone, nothing is uploaded. That is a few seconds a page, so a long book takes minutes.")}</span>
+            <span>{tr("When the pages are photos or scans, Frogity reads each page letter by letter, on your phone, nothing is uploaded. That is a few seconds a page, so a long book takes minutes.")}</span>
           </div>
         </div>
         <p className="muted" style={{ fontSize: 13.5 }}>{tr("You never have to wait: open it any time and read what is ready, while the rest arrives by itself. The key’s edge fills up as it goes, the work carries on in the background, and the sources at the back are folded away so they don’t slow it down.")}</p>

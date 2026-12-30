@@ -127,7 +127,7 @@ export function StorageTools() {
               const backup = await readBackup(f, password);
               if (
                 !window.confirm(
-                  `Replace your current library with ${backup.count} documents from this backup? Export your current library first. This cannot be undone.`,
+                  `Replace your current library with ${backup.count} ${backup.count === 1 ? 'document' : 'documents'} from this backup? Export your current library first. This cannot be undone.`,
                 )
               )
                 return;

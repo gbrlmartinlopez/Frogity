@@ -38,6 +38,8 @@ interface IncomingPlugin {
   readUri(o: { uri: string; name: string }): Promise<{ path: string }>;
   readRange(o: { uri: string; pos: number; len: number }): Promise<{ data: string }>;
   setNativeSelectionMenu(o: { enabled: boolean }): Promise<void>;
+  fontScale(): Promise<{ scale: number }>;
+  review(): Promise<{ ok: boolean }>;
   getPending(): Promise<{ files: IncomingFile[] }>;
   addListener(event: 'file', cb: (f: { files: IncomingFile[] }) => void): Promise<PluginListenerHandle>;
 }
@@ -49,7 +51,7 @@ export const listFolderNative = (uri: string) => Incoming.listFolder({ uri }).th
 export async function readUriBlob(uri: string, name: string, mime: string): Promise<Blob> {
   const { path } = await Incoming.readUri({ uri, name });
   const res = await fetch(Capacitor.convertFileSrc(path));
-  if (!res.ok) throw new Error('Couldn’t open that file — it may have been moved or deleted.');
+  if (!res.ok) throw new Error('Couldn’t open that file: it may have been moved or deleted.');
   const b = await res.blob();
   return new Blob([b], { type: mime || b.type });
 }
@@ -152,6 +154,9 @@ export async function shareText(text: string, title?: string) {
   else await navigator.clipboard?.writeText(text);
 }
 
+/** The phone's own font size (1 = normal). */
+export const phoneFontScale = () => (isNative ? Incoming.fontScale().then((r) => r.scale, () => 1) : Promise.resolve(1));
+
 // ------------------------------------------------------------------ system chrome
 export async function setStatusBar(dark: boolean, color: string) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
@@ -174,6 +179,16 @@ export function onBack(h: BackHandler) {
     if (i >= 0) backStack.splice(i, 1);
   };
 }
+/** back was pressed with nothing left to close: the main screen decides (ExitSheet) */
+export const EXIT_EVENT = 'frogity:exit';
+export const leaveApp = () => void (isNative && import('@capacitor/app').then(({ App }) => App.minimizeApp()));
+
+/** Google's own rating card (it decides by itself whether to appear). False when there is none on this phone. */
+export async function askReview(): Promise<boolean> {
+  if (!isNative) return false;
+  return Incoming.review().then((r) => !!r.ok, () => false);
+}
+
 export async function initBackButton() {
   const handle = () => {
     for (let i = backStack.length - 1; i >= 0; i--) if (backStack[i]()) return true;
@@ -182,7 +197,7 @@ export async function initBackButton() {
   if (isNative) {
     const { App } = await import('@capacitor/app');
     App.addListener('backButton', () => {
-      if (!handle()) App.minimizeApp();
+      if (!handle()) window.dispatchEvent(new Event(EXIT_EVENT));
     });
   } else {
     window.addEventListener('keydown', (e) => {

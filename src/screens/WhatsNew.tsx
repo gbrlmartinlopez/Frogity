@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { loc, tr } from '../lib/i18n';
 import { RELEASES, releaseOf, type Release } from '../lib/changelog';
 import { artFor, credit } from '../lib/releaseArt';
-import { displayVersion } from '../lib/config';
 import { onBack, tap } from '../lib/native';
 
 /** The release picture — an open-licence work of art or photograph under a heavy film grain — with the release's name set
@@ -17,7 +16,7 @@ function Scene({ r }: { r: Release }) {
       <img className="wn-img" src={`./art/${a.id}.webp`} alt="" draggable={false} />
       <div className="wn-dust" />
       <div className="wn-title">
-        Frogity <span>{displayVersion(r.v)}</span>
+        Frogity <span>{r.v}</span>
       </div>
       <div className="wn-credit mono">{credit(a)}</div>
     </div>
@@ -29,7 +28,7 @@ function Tree({ r, delay = 0 }: { r: Release; delay?: number }) {
   return (
     <div className="wn-tree">
       <div className="wn-root mono">
-        frogity/<b>{displayVersion(r.v)}</b>/
+        frogity/<b>{r.v}</b>/
       </div>
       <ul>
         {r.areas.map((area) => (

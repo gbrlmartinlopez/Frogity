@@ -45,7 +45,7 @@ export function NewLangSheet({ offer, onClose }: { offer: { lang: string; items:
   return (
     <Sheet open onClose={close} title={`${tr('This book is in')} ${name}`}>
       <div className="sheet-body newlang vpref">
-        <p className="muted" style={{ marginTop: 0 }}>{tr('Keep what it needs on the phone, so words are explained and the book is read aloud well — offline.')}</p>
+        <p className="muted" style={{ marginTop: 0 }}>{tr('Keep what it needs on the phone, so words are explained and the book is read aloud well, offline.')}</p>
         {dicts.length > 0 && (
           <div className="newlang-row">
             <div className="grow">

@@ -10,23 +10,41 @@ import './styles/interesting.css';
 import App from './App';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { startI18n } from './lib/i18n';
+import { phoneFontScale } from './lib/native';
 
 /** Lay the interface out ~8% smaller than the device width (everything scales together). */
-const UI_SCALE = 0.92;
+const BASE_SCALE = 0.92;
+const FONT_KEY = 'ui:font-scale';
+/** …and larger again for someone who has set larger letters on the phone: the whole interface together, so nothing falls out of place. */
+const uiScale = () => {
+  let f = 1;
+  try {
+    f = Number(localStorage.getItem(FONT_KEY)) || 1;
+  } catch {
+    /* private mode */
+  }
+  return BASE_SCALE * Math.max(0.94, Math.min(1.25, f));
+};
 function fitViewport() {
   const sw = screen.width || window.innerWidth;
-  const w = sw < 700 ? Math.round(sw / UI_SCALE) : 0;
+  const w = sw < 700 ? Math.round(sw / uiScale()) : 0;
   const meta = document.querySelector('meta[name="viewport"]');
   meta?.setAttribute('content', w ? `width=${w}, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-content` : 'width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-content');
 }
 fitViewport();
+if (Capacitor.isNativePlatform())
+  void phoneFontScale().then((f) => {
+    if (String(f) === localStorage.getItem(FONT_KEY)) return;
+    localStorage.setItem(FONT_KEY, String(f));
+    fitViewport();
+  });
 let rt = 0;
 window.addEventListener('orientationchange', () => setTimeout(fitViewport, 250));
 window.addEventListener('resize', () => {
   clearTimeout(rt);
   rt = window.setTimeout(() => {
     const m = document.querySelector('meta[name="viewport"]')?.getAttribute('content') ?? '';
-    const want = Math.round((screen.width || window.innerWidth) / UI_SCALE);
+    const want = Math.round((screen.width || window.innerWidth) / uiScale());
     if (!m.includes(`width=${want}`) && (screen.width || 0) < 700) fitViewport();
   }, 300);
 });
@@ -34,6 +52,8 @@ window.addEventListener('resize', () => {
 // the focus ring only for people moving around with the keyboard (see :focus-visible in base.css)
 addEventListener('keydown', (e: KeyboardEvent) => e.key === 'Tab' && (document.documentElement.dataset.keys = '1'), true);
 addEventListener('pointerdown', () => delete document.documentElement.dataset.keys, true);
+
+if (import.meta.env.VITE_ANDROID_CHECK) void import('./lib/testHooks').then(async (m) => ((window as unknown as { __app: unknown }).__app = await m.hooks()));
 
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary>

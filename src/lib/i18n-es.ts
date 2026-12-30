@@ -365,7 +365,7 @@ export const ES: [string, string][] = [
 "nombra algo poco común"
 ],
 [
-"name something rare — rarer is higher",
+"name something rare, rarer is higher",
 "nombra algo raro: cuanto más raro, más alto"
 ],
 [
@@ -421,7 +421,7 @@ export const ES: [string, string][] = [
 "Al agua"
 ],
 [
-"no block — only the top counts",
+"no block: only the top counts",
 "sin bloque: solo cuenta llegar arriba"
 ],
 [
@@ -553,7 +553,7 @@ export const ES: [string, string][] = [
 "Cómo funciona"
 ],
 [
-"still thinking — the free service can be slow.",
+"still thinking, the free service can be slow.",
 "sigue pensando: el servicio gratuito puede ser lento."
 ],
 [
@@ -1009,7 +1009,7 @@ export const ES: [string, string][] = [
 "cargando hoy"
 ],
 [
-"Nothing to show yet — connect once and Froggy will fetch today.",
+"Nothing to show yet: connect once and Froggy will fetch today.",
 "Aún no hay nada: conéctate una vez y Froggy traerá lo de hoy."
 ],
 [
@@ -1233,16 +1233,16 @@ export const ES: [string, string][] = [
 "Estándar"
 ],
 [
-"natural and quick — most phones",
-"natural y rápida — la mayoría de móviles"
+"natural and quick, most phones",
+"natural y rápida, la mayoría de móviles"
 ],
 [
-"richest sound — needs a recent phone",
-"sonido más rico — requiere un móvil reciente"
+"richest sound: needs a recent phone",
+"sonido más rico: requiere un móvil reciente"
 ],
 [
-"small and very fast — any phone",
-"pequeña y muy rápida — cualquier móvil"
+"small and very fast, any phone",
+"pequeña y muy rápida, cualquier móvil"
 ],
 [
 "get",
@@ -1257,7 +1257,7 @@ export const ES: [string, string][] = [
 "Sin conexión"
 ],
 [
-"Thank you — you won a freeze day",
+"Thank you, you won a freeze day",
 "Gracias: has ganado un día de pausa"
 ],
 [
@@ -1373,7 +1373,7 @@ export const ES: [string, string][] = [
 "Nota sin título"
 ],
 [
-"Paste anything — Markdown and $maths$ work",
+"Paste anything, Markdown and $maths$ work",
 "Pega lo que quieras: Markdown y $mates$ funcionan"
 ],
 [
@@ -1381,11 +1381,11 @@ export const ES: [string, string][] = [
 "Buscar libros gratis"
 ],
 [
-"Files, whole folders, web links, pasted text — or find free books to read right now.",
+"Files, whole folders, web links, pasted text, or find free books to read right now.",
 "Archivos, carpetas, enlaces web, texto pegado… o busca libros gratis para leer ya."
 ],
 [
-"PDFs, books, documents, sheets, scans — opened beautifully, read comfortably, no paywalls.",
+"PDFs, books, documents, sheets, scans, opened beautifully, read comfortably, no paywalls.",
 "PDF, libros, documentos, hojas, escaneos: se abren con elegancia y se leen con comodidad, sin muros de pago."
 ],
 [
@@ -1401,7 +1401,7 @@ export const ES: [string, string][] = [
 "Diez minutos de lectura son diez minutos solo tuyos."
 ],
 [
-"A full week in a row — your app icon has a new look",
+"A full week in a row, your app icon has a new look",
 "Una semana seguida: tu icono tiene un aspecto nuevo"
 ],
 [
@@ -1409,7 +1409,7 @@ export const ES: [string, string][] = [
 "Hola"
 ],
 [
-"Goal reached — today’s light is blinking",
+"Goal reached: today’s light is blinking",
 "Objetivo cumplido: la luz de hoy parpadea"
 ],
 [

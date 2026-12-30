@@ -1,6 +1,6 @@
 # Welcome to Frogity
 
-A quiet place to read everything — PDFs, books, documents, sheets, scans and photos of paper. No ads, no paywalls, nothing leaves your phone.
+A quiet place to read everything, PDFs, books, documents, sheets, scans and photos of paper. No ads, no paywalls, nothing leaves your phone.
 
 ## Five things to try
 
@@ -22,7 +22,7 @@ Inline maths stays inline too, like $e^{i\pi} + 1 = 0$ or the golden ratio $\var
 
 ## The little rituals
 
-Read for a minute and the day counts. Days stack into a streak, shown as quiet black blocks — no confetti, no noise. Your ASCII seedling grows a little each time you come back.
+Read for a minute and the day counts. Days stack into a streak, shown as quiet black blocks, no confetti, no noise. Your ASCII seedling grows a little each time you come back.
 
 > Reading is a conversation. All books talk. But a good book listens as well.
 

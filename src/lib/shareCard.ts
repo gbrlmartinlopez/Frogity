@@ -195,5 +195,5 @@ export async function bookCard(doc: DocMeta): Promise<Blob> {
 export async function shareBookCard(doc: DocMeta) {
   const blob = await bookCard(doc);
   const safe = doc.name.replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'book';
-  await shareFile(blob, `${safe}.png`, `“${doc.name}”${doc.author ? ' — ' + doc.author : ''}\nReading it on Frogity: ${PLAY_URL}`);
+  await shareFile(blob, `${safe}.png`, `“${doc.name}”${doc.author ? ', ' + doc.author : ''}\nReading it on Frogity: ${PLAY_URL}`);
 }

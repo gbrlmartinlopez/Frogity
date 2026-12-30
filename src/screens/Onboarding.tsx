@@ -66,7 +66,7 @@ function HelloStage({ name }: { name: string }) {
 const WHY = [
   { px: 'moon', text: 'Phones are loud. Pages are quiet.' },
   { px: 'clock', text: 'Ten minutes of reading is ten minutes that are only yours.' },
-  { px: 'sprout', text: 'Attention grows back, the way a plant does — a little each day.' },
+  { px: 'sprout', text: 'Attention grows back, the way a plant does, a little each day.' },
 ] as const;
 
 function WhyStage() {
@@ -138,7 +138,7 @@ function LiquidStage() {
         {'\n\n'}
         {eq.padStart(Math.round((w + eq.length) / 2), ' ')}
         {'\n\n'}
-        {col(wrap('Each step carries a hidden state forward — nothing in the formula is lost on the way.', w).join('\n'))}
+        {col(wrap('Each step carries a hidden state forward: nothing in the formula is lost on the way.', w).join('\n'))}
       </pre>
       <p className="ob-cap mono">
         {w >= 40 ? 'the page, as printed' : w >= 30 ? 'reflowing…' : 'liquid: one calm column'}{tr(" · ")}{w}{tr(" cols")}</p>
@@ -184,7 +184,7 @@ function LookupStage() {
 function AskStage() {
   const t = useClock(80);
   const q = 'What is the main idea?';
-  const a = 'Slow reading is a different kind of attention — not a lack of speed.';
+  const a = 'Slow reading is a different kind of attention, not a lack of speed.';
   const loop = t % 10;
   const showQ = loop > 0.4 && loop < 9.4;
   const typing = loop > 1.5 && loop < 2.9;
@@ -334,19 +334,19 @@ interface StepDef {
 }
 
 const STEPS: StepDef[] = [
-  { id: 'hello', title: () => 'Read anything. Beautifully.', body: () => 'Frogity is a quiet place for everything you read. Free, private, and yours — no account, no ads.', cta: 'Begin' },
+  { id: 'hello', title: () => 'Read anything. Beautifully.', body: () => 'Frogity is a quiet place for everything you read. Free, private, and yours, no account, no ads.', cta: 'Begin' },
   { id: 'name', title: () => 'What should I call you?', body: () => 'Only for little hellos. It never leaves this phone.', cta: 'Continue' },
   { id: 'why', title: (n) => (n ? `${n}, why read at all?` : 'Why read at all?'), body: () => 'Because the best part of your day might be the part where nothing is asking for you.', cta: 'I’m in' },
-  { id: 'anything', title: () => 'Open absolutely anything.', body: () => 'PDFs, books, Word, slides, spreadsheets, web links, scans, even code. Files open where they live — no copies, no clutter.', cta: 'Next' },
+  { id: 'anything', title: () => 'Open absolutely anything.', body: () => 'PDFs, books, Word, slides, spreadsheets, web links, scans, even code. Files open where they live, no copies, no clutter.', cta: 'Next' },
   { id: 'liquid', title: () => 'Liquid mode keeps the maths.', body: () => 'Two-column papers become one calm column that fits your phone. Equations stay crisp. Flip back to the original page any time.', cta: 'Next' },
   { id: 'listen', title: () => 'Let it read to you.', body: () => 'Tap Listen and the page is read aloud in a natural voice, at your pace, sentence by sentence.', cta: 'Next' },
-  { id: 'lookup', title: () => 'Press a word. Know it.', body: () => 'Hold any word for its meaning, origin, Wikipedia entry and pictures — in a card, without leaving the page.', cta: 'Next' },
-  { id: 'ask', title: () => 'Meet Froggy.', body: () => 'Ask your document anything — Froggy answers (free, optional, only with your OK). Scan paper with OCR, convert to other formats, and find something new every day in Interesting.', cta: 'Next' },
-  { id: 'streak', title: (n) => (n ? `${n}, let’s keep a quiet streak.` : 'Let’s keep a quiet streak.'), body: () => 'Reach your daily goal and a place lights up on your globe at midnight — and a yellow @ appears in your calendar. Fall short and nothing shouts; any minute still keeps the streak alive.', cta: 'Sounds good' },
+  { id: 'lookup', title: () => 'Press a word. Know it.', body: () => 'Hold any word for its meaning, origin, Wikipedia entry and pictures, in a card, without leaving the page.', cta: 'Next' },
+  { id: 'ask', title: () => 'Meet Froggy.', body: () => 'Ask about what you read: Froggy answers on your phone, from the text itself. Scan paper with OCR, convert to other formats, and find something new every day in Interesting.', cta: 'Next' },
+  { id: 'streak', title: (n) => (n ? `${n}, let’s keep a quiet streak.` : 'Let’s keep a quiet streak.'), body: () => 'Reach your daily goal and a place lights up on your globe at midnight, and a yellow @ appears in your calendar. Fall short and nothing shouts; any minute still keeps the streak alive.', cta: 'Sounds good' },
   {
     id: 'goal',
     title: () => 'How much, each day?',
-    body: (_n, goal) => `${goal} minutes a day is about ${Math.round((goal * 365) / 60)} hours a year — a few very good books.`,
+    body: (_n, goal) => `${goal} minutes a day is about ${Math.round((goal * 365) / 60)} hours a year, a few very good books.`,
     cta: 'Set my goal',
   },
   { id: 'keep', title: () => 'What to keep on this phone.', body: () => 'Pick the languages you read in. Their dictionaries and the voices you choose download once, in the background, and then work offline.', cta: 'Keep these' },
@@ -467,7 +467,7 @@ export function Onboarding({ onDone }: { onDone: (f: Finish) => void }) {
           <h1>{step.id === 'voice' && vlang ? `${tr('A voice for books in')} ${langLabel(vlang)}.` : step.title(name)}</h1>
           {step.id === 'voice' ? (
             <p className="ob-body">
-              {tr('Choose a woman’s or a man’s voice, then the one you like best — or the phone’s own.')}
+              {tr('Choose a woman’s or a man’s voice, then the one you like best, or the phone’s own.')}
               {voiceLangs.length > 1 && <small className="mono ob-vcount"> {vi + 1} / {voiceLangs.length}</small>}
             </p>
           ) : (
@@ -519,7 +519,7 @@ export function Onboarding({ onDone }: { onDone: (f: Finish) => void }) {
                 <div className="ob-remind">
                   <div className="grow">
                     <b>{tr("Remind me each evening")}</b>
-                    <small className="mono">{settings.reminders ? 'a quiet nudge, never when you’ve done your day' : 'optional — you can change this any time'}</small>
+                    <small className="mono">{settings.reminders ? 'a quiet nudge, never when you’ve done your day' : 'optional: you can change this any time'}</small>
                   </div>
                   {settings.reminders && (
                     <input type="time" className="time-field" value={settings.reminderTime} onChange={(e) => (updateSettings({ reminderTime: e.target.value || '20:30' }), setTimeout(refreshReminder, 450))} aria-label={tr("Reminder time")} />
@@ -554,7 +554,7 @@ export function Onboarding({ onDone }: { onDone: (f: Finish) => void }) {
               {step.id === 'voice' && vi < voiceLangs.length - 1 ? `${tr('Next')} · ${langLabel(voiceLangs[vi + 1])}` : step.cta} <Icon name="right" size={18} stroke={2.4} />
             </button>
             {step.id === 'name' ? (
-              <button className="ob-link mono" onClick={() => { setDraft(''); go(1); }}>{tr("skip — just “reader”")}</button>
+              <button className="ob-link mono" onClick={() => { setDraft(''); go(1); }}>{tr("skip: just “reader”")}</button>
             ) : (
               // (skipping the intro still leads to what is kept on the phone and the voices: those are the reader's to decide)
               <button

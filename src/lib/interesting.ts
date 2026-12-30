@@ -231,7 +231,7 @@ export async function loadDaily(onNewer: (d: Loaded) => void, force = false): Pr
   if (!first) {
     const n = await net; // nothing at all on the phone: wait for the network
     if (n) return n;
-    throw new Error('Nothing to show yet — connect once and Froggy will fetch today.');
+    throw new Error('Nothing to show yet: connect once and Froggy will fetch today.');
   }
   net.then((n) => {
     if (n) onNewer(n);

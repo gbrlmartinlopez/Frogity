@@ -365,7 +365,7 @@ export const FR: [string, string][] = [
 "nommez quelque chose de rare"
 ],
 [
-"name something rare — rarer is higher",
+"name something rare, rarer is higher",
 "nommez quelque chose de rare : plus c’est rare, plus on monte"
 ],
 [
@@ -421,7 +421,7 @@ export const FR: [string, string][] = [
 "À l’eau"
 ],
 [
-"no block — only the top counts",
+"no block: only the top counts",
 "pas de bloc : seul le sommet compte"
 ],
 [
@@ -553,7 +553,7 @@ export const FR: [string, string][] = [
 "Comment ça marche"
 ],
 [
-"still thinking — the free service can be slow.",
+"still thinking, the free service can be slow.",
 "il réfléchit encore : le service gratuit peut être lent."
 ],
 [
@@ -1009,7 +1009,7 @@ export const FR: [string, string][] = [
 "chargement du jour"
 ],
 [
-"Nothing to show yet — connect once and Froggy will fetch today.",
+"Nothing to show yet: connect once and Froggy will fetch today.",
 "Rien à afficher : connectez-vous une fois et Froggy ira chercher le jour."
 ],
 [
@@ -1233,16 +1233,16 @@ export const FR: [string, string][] = [
 "Standard"
 ],
 [
-"natural and quick — most phones",
-"naturelle et rapide — la plupart des téléphones"
+"natural and quick, most phones",
+"naturelle et rapide, la plupart des téléphones"
 ],
 [
-"richest sound — needs a recent phone",
-"son le plus riche — demande un téléphone récent"
+"richest sound: needs a recent phone",
+"son le plus riche: demande un téléphone récent"
 ],
 [
-"small and very fast — any phone",
-"petite et très rapide — tous les téléphones"
+"small and very fast, any phone",
+"petite et très rapide, tous les téléphones"
 ],
 [
 "get",
@@ -1257,8 +1257,8 @@ export const FR: [string, string][] = [
 "Hors ligne"
 ],
 [
-"Thank you — you won a freeze day",
-"Merci — vous avez gagné un jour de gel"
+"Thank you, you won a freeze day",
+"Merci, vous avez gagné un jour de gel"
 ],
 [
 "Enjoying Frogity so far?",
@@ -1373,20 +1373,20 @@ export const FR: [string, string][] = [
 "Note sans titre"
 ],
 [
-"Paste anything — Markdown and $maths$ work",
-"Collez ce que vous voulez — Markdown et $maths$ fonctionnent"
+"Paste anything, Markdown and $maths$ work",
+"Collez ce que vous voulez, Markdown et $maths$ fonctionnent"
 ],
 [
 "Find free books",
 "Trouver des livres gratuits"
 ],
 [
-"Files, whole folders, web links, pasted text — or find free books to read right now.",
-"Fichiers, dossiers, liens web, texte collé — ou trouvez des livres gratuits à lire tout de suite."
+"Files, whole folders, web links, pasted text, or find free books to read right now.",
+"Fichiers, dossiers, liens web, texte collé, ou trouvez des livres gratuits à lire tout de suite."
 ],
 [
-"PDFs, books, documents, sheets, scans — opened beautifully, read comfortably, no paywalls.",
-"PDF, livres, documents, tableurs, scans — ouverts avec élégance, lus confortablement, sans paywall."
+"PDFs, books, documents, sheets, scans, opened beautifully, read comfortably, no paywalls.",
+"PDF, livres, documents, tableurs, scans, ouverts avec élégance, lus confortablement, sans paywall."
 ],
 [
 "Phones are loud. Pages are quiet.",
@@ -1401,16 +1401,16 @@ export const FR: [string, string][] = [
 "Dix minutes de lecture, ce sont dix minutes rien qu’à vous."
 ],
 [
-"A full week in a row — your app icon has a new look",
-"Une semaine d’affilée — l’icône de l’app a un nouveau look"
+"A full week in a row, your app icon has a new look",
+"Une semaine d’affilée, l’icône de l’app a un nouveau look"
 ],
 [
 "Hello",
 "Bonjour"
 ],
 [
-"Goal reached — today’s light is blinking",
-"Objectif atteint — la lumière du jour clignote"
+"Goal reached: today’s light is blinking",
+"Objectif atteint, la lumière du jour clignote"
 ],
 [
 "You won a freeze day",

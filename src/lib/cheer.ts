@@ -33,6 +33,9 @@ const rng = (seed: string) => {
 /** a line in the reader's language, with its numbers and names put in */
 export const say = (line: string, v: Record<string, string | number> = {}) => tr(line).replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
+/** "1 document", "3 documents" */
+export const docsWord = (n: number) => say(n === 1 ? '{n} document' : '{n} documents', { n });
+
 export const displayName = (name: string) => {
   const n = name.trim();
   if (!n || n.toLowerCase() === 'reader') return '';
@@ -67,7 +70,7 @@ export function cheer(ctx: CheerCtx): { main: string; fun?: string } {
     if (ctx.streak > 0) add(say('Read for a minute and your {n}-day streak lives on.', { n: ctx.streak }), 4);
     else add(say('A page a day. Start with one minute.'), 4);
     if (hour >= 20) add(say('A few pages before sleep?'), 2);
-    if (hour < 10) add(say('Morning pages — the quiet hours are the best ones.'), 2);
+    if (hour < 10) add(say('Morning pages: the quiet hours are the best ones.'), 2);
     if (daysRead >= 2) add(say('{n} of the last 7 days so far. Make it {m}.', { n: daysRead, m: Math.min(7, daysRead + 1) }), 2);
   } else if (m < goalM) {
     if (left <= 5) add(say('{n} min from today’s goal.', { n: left }), 5);
@@ -77,7 +80,7 @@ export function cheer(ctx: CheerCtx): { main: string; fun?: string } {
     if (yesterday > 0 && ctx.todayMs > yesterday) add(say('Already more than yesterday.'), 3);
     if (weekMin >= 30) add(say('{n} minutes this week and counting.', { n: weekMin }), 2);
   } else {
-    add(say('Goal reached — {n} min today.', { n: m }), 4);
+    add(say('Goal reached, {n} min today.', { n: m }), 4);
     add(say('{n} min. Anything more is a bonus.', { n: m }), 3);
     if (m >= 60) add(say('{n} hours today. That’s a real session.', { n: (m / 60).toFixed(1) }), 5);
     if (yesterday > 0 && ctx.todayMs > yesterday) add(say('A bigger day than yesterday.'), 2);

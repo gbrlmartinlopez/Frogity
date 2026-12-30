@@ -54,6 +54,8 @@ jobs:
           path: android/sideload-key
           key: frogity-sideload-key-v1
       - name: Build sideload APK (stable signature)
+        env:
+          FROGITY_SMALL_APK: 'true'
         run: |
           mkdir -p android/sideload-key
           if [ ! -f android/sideload-key/frogity.keystore ]; then

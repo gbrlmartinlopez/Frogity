@@ -14,7 +14,7 @@ const STEPS: Step[] = [
   { sel: '.streak-strip', title: 'Your streak', text: 'Read a minute a day to keep it alive. A free freeze day (it comes back every 15 days) saves you when life gets in the way; it shows in blue.' },
   { sel: '.shelf-head', title: 'Sort, select, search', text: 'Reorder the shelf, pick several books to remove at once, or search by title and author.' },
   { sel: '.filters', title: 'Filters', text: 'Jump between what you are reading, PDFs, books, documents and finished titles.' },
-  { sel: '.dock .pill:not(.round)', title: 'Add anything', text: 'Files, whole folders, web links, pasted text — or find free books to read right now.' },
+  { sel: '.dock .pill:not(.round)', title: 'Add anything', text: 'Files, whole folders, web links, pasted text, or find free books to read right now.' },
   { sel: '.dock [aria-label="Scan a document"]', title: 'Scan paper', text: 'Photograph pages. Frogity cleans them up and reads the words in the background.' },
   { sel: '.dock [aria-label="Streak and stats"]', title: 'Streak and globe', text: 'Your calendar, the globe that lights up with every day you reach your goal, and the frog that carries your lights.' },
   { sel: '.dock [aria-label="Settings"]', title: 'Settings', text: 'Fonts, voices, reminders and your daily goal. You can replay this tour from here any time.' },

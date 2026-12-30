@@ -44,8 +44,9 @@ import { detectForm, type FormModel } from '../lib/forms';
 import { LQ_VERSION, focusDoc, isWorking, liquidPageStore, pageStore, prepareNow, queueScan, rebuildLiquid, useLiquid, type Prep } from '../lib/scan';
 import { KIND_LABEL } from '../lib/formats/detect';
 import { fontById } from '../lib/fonts';
-import { guessLang } from '../lib/tts';
-import { userLang } from '../lib/dicts';
+import { detectLanguage, guessLang } from '../lib/tts';
+import { aiKey } from '../lib/ai';
+import { isDictLang, userLang } from '../lib/dicts';
 import { tidyTables } from './tables';
 
 
@@ -83,9 +84,9 @@ function prepLine(p: Prep): string {
 /** What went wrong, in words a reader can use (the technical reason is kept for the rare case nothing else fits). */
 function friendlyError(e: string, kind: string): string {
   if (/zip|central directory|invalid pdf|pdf structure|unexpected end|not a valid|corrupt|bad (?:xref|header)|missing pdf/i.test(e))
-    return `This file looks damaged or incomplete${kind === 'pdf' ? ' — it isn’t a PDF Frogity can read' : ''}. Try downloading or copying it again.`;
+    return `This file looks damaged or incomplete${kind === 'pdf' ? ': it isn’t a PDF Frogity can read' : ''}. Try downloading or copying it again.`;
   if (/password|encrypted/i.test(e)) return 'This file is protected with a password, so Frogity can’t open it.';
-  if (/moved or deleted|not found|no such file|permission|ENOENT/i.test(e)) return 'The file isn’t where it was — it may have been moved, renamed or deleted on your phone.';
+  if (/moved or deleted|not found|no such file|permission|ENOENT/i.test(e)) return 'The file isn’t where it was: it may have been moved, renamed or deleted on your phone.';
   if (/memory|allocation|too large|quota/i.test(e)) return 'This file is too big for the memory the phone can spare right now. Close other apps and try again.';
   return e.length > 160 ? e.slice(0, 160) + '…' : e;
 }
@@ -138,8 +139,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
       return {
         info,
         strong: ref.strong,
-        aiOk: !!getState().settings.aiOk,
-        onConsent: () => void updateSettings({ aiOk: true }),
+        aiOk: !!aiKey(),
         summary: () => charSummary(info, doc.name, id, flowRef.current?.dataset.lang),
       };
     };
@@ -400,7 +400,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
     const lst = liquidPageStore(id);
     const ost = pageStore(id);
     const waitHtml = (pn: number) => `<figure class="lq lq-wait" data-wait="${pn}"><i></i><span>Page ${pn} is being read…</span></figure>`;
-    const gapHtml = (pn: number) => `<span class="pg" data-page="${pn}"></span><figure class="lq lq-wait" data-gap="${pn}"><i></i><span>Page ${pn} is a hard one — it is read at the end</span></figure>`;
+    const gapHtml = (pn: number) => `<span class="pg" data-page="${pn}"></span><figure class="lq lq-wait" data-gap="${pn}"><i></i><span>Page ${pn} is a hard one: it is read at the end</span></figure>`;
     let next = 1;
     root.innerHTML = '';
     delete root.dataset.wrapped;
@@ -1462,6 +1462,24 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
     if (text.length > 600) pageLang.current = { id, l };
     return l;
   };
+  /** The language of the sentence a word was picked from, when it is clearly not the book's (a quotation, an exercise, a page with two). */
+  const lookupLang = useRef<string | null>(null);
+  const noteLang = (from: Node | null | undefined) => {
+    lookupLang.current = null;
+    const el = (from?.nodeType === 1 ? from : from?.parentElement) as HTMLElement | null | undefined;
+    const layer = el?.closest('.textLayer, .ocr-layer');
+    let text = '';
+    if (layer) {
+      // the printed lines around it
+      const lines = Array.from(layer.querySelectorAll('span'), (x) => x.textContent ?? '');
+      const at = Array.from(layer.querySelectorAll('span')).findIndex((x) => x === el || x.contains(el!));
+      text = lines.slice(Math.max(0, at - 6), at + 7).join(' ');
+    } else text = el?.closest('p, li, blockquote, td, th, dd, h1, h2, h3, h4')?.textContent ?? '';
+    if ((text.match(/\p{L}+/gu) ?? []).length < 12) return;
+    const g = detectLanguage(text.slice(0, 900));
+    const l = g.lang.slice(0, 2);
+    if (g.conf > 0.55 && isDictLang(l) && l !== wordLang()) lookupLang.current = l;
+  };
   const lookupAnchor = useRef<ReturnType<typeof anchorFromSelection>>(null);
   /** Highlights the selected words (or the words a lookup was opened for). Words already highlighted are not highlighted again; a
    * selection that overlaps highlights joins them into one, so a passage is only ever marked once (and removed with one tap). */
@@ -2141,7 +2159,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
     { id: 'edit', label: 'Edit this note', icon: 'pen', hidden: doc.kind !== 'fr' },
     { id: 'tonote', label: 'Make an editable note (Frogity)', icon: 'edit', right: 'edit anywhere', hidden: !['docx', 'odt', 'rtf', 'html', 'markdown', 'text', 'epub'].includes(doc.kind) },
     { id: 'form', label: 'Fill this form', icon: 'edit', right: form ? `${form.fields.length} fields` : undefined, hidden: !form },
-    { id: 'ask', label: 'Ask Froggy', icon: 'frog', right: 'free ai' },
+    { id: 'ask', label: 'Ask Froggy', icon: 'frog', right: 'offline' },
     { id: 'chars', label: 'Characters', icon: 'people', right: chars?.list.length ? String(chars.list.length) : undefined, hidden: !liquid && !isPdf },
     { id: 'bookpage', label: 'Saved & characters', icon: 'bookmark', right: 'this book' },
     { id: 'bookmark', label: hereMark ? 'Remove bookmark here' : 'Bookmark this spot', icon: 'bookmark' },
@@ -2401,7 +2419,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
             />
           ) : null}
           {(liquid || !isPdf) && barOk && textual && (
-            <button className="pill round sm" onClick={toggleLayout} aria-label={paged ? 'Turning pages — switch to scrolling' : 'Scrolling — switch to turning pages'}>
+            <button className="pill round sm" onClick={toggleLayout} aria-label={paged ? 'Turning pages: switch to scrolling' : 'Scrolling: switch to turning pages'}>
               <Icon name={paged ? 'book' : 'scrollv'} size={20} />
             </button>
           )}
@@ -2419,6 +2437,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
         onClose={() => setHlMenu(null)}
         onDefine={() => {
           const w = (hlMenu?.text ?? '').trim().split(/\s+/).slice(0, 5).join(' ');
+          lookupLang.current = null;
           lookupAnchor.current = null;
           setHlMenu(null);
           if (w) setLookup(w);
@@ -2448,6 +2467,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
           const w = selectionText().split(/\s+/).slice(0, 5).join(' ');
           const sel = window.getSelection();
           lookupAnchor.current = liquid && flowRef.current && sel ? anchorFromSelection(flowRef.current, sel) : null;
+          noteLang(sel?.anchorNode);
           clearSel();
           setLookup(w);
         }}
@@ -2465,7 +2485,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
           toast('Copied');
         }}
       />
-      <LookupCard word={lookup} lang={lookup ? wordLang() : 'en'} onClose={() => setLookup(null)} onHighlight={liquid && lookupAnchor.current ? () => void addHighlight(lookupAnchor.current) : undefined} character={lookupChar} />
+      <LookupCard word={lookup} lang={lookup ? lookupLang.current ?? wordLang() : 'en'} onClose={() => setLookup(null)} onHighlight={liquid && lookupAnchor.current ? () => void addHighlight(lookupAnchor.current) : undefined} character={lookupChar} />
       <ZoomViewer src={zoom?.src ?? null} mask={zoom?.mask} ratio={zoom?.ratio} onClose={() => setZoom(null)} />
 
       <TypeSheet open={sheet === 'type'} onClose={() => setSheet(null)} isPdf={isPdf} mode={mode} onMode={switchMode} prep={liq} pages={doc.pages} onRetry={() => prepareNow(doc)} />
@@ -2555,8 +2575,7 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
             colours={nameCol}
             onColours={changeColours}
             summary={charSummaryFor}
-            aiOk={!!settings.aiOk}
-            onConsent={() => void updateSettings({ aiOk: true })}
+            aiOk={!!aiKey()}
             note={chars?.list.length ? `${tr('as far as you have read')} · ${Math.round(chars.reached * 100)}%` : undefined}
           />
         </div>
@@ -2567,8 +2586,8 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
             ['name', doc.fileName],
             ['type', KIND_LABEL[doc.kind]],
             ['size', doc.size >= 1048576 ? `${(doc.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(doc.size / 1024))} KB`],
-            ['pages', doc.pages ? String(doc.pages) : '—'],
-            ['author', doc.author ?? '—'],
+            ['pages', doc.pages ? String(doc.pages) : '-'],
+            ['author', doc.author ?? '-'],
             ['added', new Date(doc.addedAt).toLocaleString()],
             ['time read', `${Math.round((doc.readMs ?? 0) / 60000)} min`],
             ['progress', `${Math.round(progress * 100)}%`],
@@ -2590,8 +2609,6 @@ export function Reader({ doc, onClose, onConvert, onOpenDoc }: { doc: DocMeta; o
         lang={flowRef.current?.dataset.lang}
         getText={getDocText}
         selection={askSel}
-        aiOk={settings.aiOk}
-        onConsent={() => updateSettings({ aiOk: true })}
       />
       <Sheet open={sheet === 'ocr'} onClose={() => setSheet(null)} title={tr("Recognised text")}>
         <div className="sheet-body">

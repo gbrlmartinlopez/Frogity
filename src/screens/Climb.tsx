@@ -1205,7 +1205,7 @@ export function Word({ level, onEnd, practice = false }: { practice?: boolean; l
         if (solved) {
           if (!done.current) {
             done.current = true;
-            later(() => onEnd(true, `Froggy reached the blossom — the word was ${word.current.toUpperCase()}.`), 2300);
+            later(() => onEnd(true, `Froggy reached the blossom: the word was ${word.current.toUpperCase()}.`), 2300);
           }
         } else if (next.length >= cfg.guesses) {
           S.queue = [];
@@ -1511,7 +1511,7 @@ export function Pick({ onPick, levels, inline = false }: { onPick: (v: 'sling' |
   });
   const ways: { id: 'sling' | 'deep'; title: string; sub: string; art: string }[] = [
     { id: 'sling', title: 'Sling', sub: 'pull back, aim, swing from fly to fly', art: '\\x/    /x\\\n  (@)--\\x/' },
-    { id: 'deep', title: 'Word climb', sub: 'find the word — each right letter is a hop', art: '[F][R][O]\n [G]  [?]' },
+    { id: 'deep', title: 'Word climb', sub: 'find the word, each right letter is a hop', art: '[F][R][O]\n [G]  [?]' },
   ];
   return (
     <div className={inline ? 'stagebox inline' : 'stagebox'}>

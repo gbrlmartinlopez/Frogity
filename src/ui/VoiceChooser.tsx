@@ -1,7 +1,7 @@
-import { tr } from '../lib/i18n';
+import { getLang, tr } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NEURAL_PREFIX, NEURAL_VOICES, TIER_INFO, isNeural, neuralRemove, neuralStored, neuralSupported, sampleUrl, type NeuralVoice } from '../lib/neural';
-import { listVoices, speak, stopSpeaking, type Voice } from '../lib/tts';
+import { LANG_NAME, listVoices, speak, stopSpeaking, type Voice } from '../lib/tts';
 import { useRunningJobs } from '../lib/scan';
 import { tap } from '../lib/native';
 import { Icon } from './Icon';
@@ -16,12 +16,39 @@ const SAMPLE: Record<string, string> = {
   it: 'Ecco come suoneranno i tuoi libri.',
   pt: 'É assim que os teus livros vão soar.',
 };
-/** a phone voice's name without the engine's codes ("en-us-x-iol-local" → "Voice IOL") */
-const phoneName = (v: Voice) => {
-  const m = v.name.match(/^[a-z]{2,3}[-_][a-z]{2}-x-([a-z]{3})-(local|network)$/i);
-  if (m) return `${tr('Voice')} ${m[1].toUpperCase()}${m[2] === 'network' ? ' · online' : ''}`;
-  return v.name.replace(/^(Google|Microsoft)\s*/, '').replace(/\s+(Desktop|Mobile)\b.*$/i, '');
-};
+/** a phone voice's names of a language, each once and each with a name of its own. Android gives every voice of a country the same
+ * name ("Spanish Spain"), and lists most of them twice (on the phone and online): the copy on the phone is kept, and the voices of a
+ * country are numbered. */
+export function phoneVoices(all: Voice[], lang: string): (Voice & { title: string })[] {
+  const mine = all.filter((v) => v.lang.toLowerCase().slice(0, 2) === lang && !/-language$/i.test(v.id)).sort((a, b) => b.score - a.score);
+  const seen = new Map<string, Voice>();
+  for (const v of mine) {
+    const key = v.id.toLowerCase().replace(/[-_](local|network)$/, '');
+    const had = seen.get(key);
+    if (!had || (/network$/i.test(had.id) && /local$/i.test(v.id))) seen.set(key, v);
+  }
+  const place = (l: string) => {
+    const r = l.split(/[-_]/).find((x, i) => i > 0 && /^([a-z]{2}|\d{3})$/i.test(x));
+    try {
+      return r ? new Intl.DisplayNames([getLang()], { type: 'region' }).of(r.toUpperCase()) ?? r : LANG_NAME[lang] ?? l;
+    } catch {
+      return r ?? l;
+    }
+  };
+  const list = [...seen.values()].slice(0, 14).map((v) => ({ v, own: v.name.replace(/^(Google|Microsoft)\s*/, '').replace(/\s+(Desktop|Mobile)\b.*$/i, '').trim(), where: place(v.lang) }));
+  const n = new Map<string, number>();
+  const names = new Map<string, number>();
+  list.forEach((x) => names.set(x.own, (names.get(x.own) ?? 0) + 1));
+  return list.map(({ v, own, where }) => {
+    // a real name ("Mónica") is kept; the country's name, or a name several voices share, becomes "Spain · voice 2"
+    const real = own && names.get(own) === 1 && !/^[a-z]{2,3}[-_][a-z]{2}/i.test(own) && !/#|\b(female|male)_\d/i.test(own) && !isPlaceName(v);
+    if (real) return { ...v, title: own };
+    n.set(where, (n.get(where) ?? 0) + 1);
+    return { ...v, title: `${where} · ${tr('voice')} ${n.get(where)}` };
+  });
+}
+/** on the phone, `name` is always the language and the country, never the voice's own name */
+const isPlaceName = (v: Voice) => v.index !== undefined;
 
 type Kind = 'f' | 'm' | 'phone';
 
@@ -40,7 +67,7 @@ export function VoiceHow() {
   return (
     <ul className="vc-how">
       <li>{tr('A natural voice sounds like a person reading. It is made on your phone, so it reads offline, free, with no account.')}</li>
-      <li>{tr('It downloads once (60–140 MB, best on Wi‑Fi), in the background. Until it is ready, the phone’s own voice reads.')}</li>
+      <li>{tr('It downloads once (60–140 MB, best on Wi‑Fi), in the background. It reads by itself as soon as it is on the phone.')}</li>
       <li>{tr('The phone’s own voice needs no download and starts at once, but sounds flatter.')}</li>
       <li>{tr('Tap ▶ to hear any voice first. You can change it any time in Settings › Voice for each language.')}</li>
     </ul>
@@ -120,7 +147,7 @@ export function VoiceChooser({ lang, value, onChange, manage = false }: { lang: 
   const women = voicesOf(lang, 'f');
   const men = voicesOf(lang, 'm');
   const list = kind === 'f' ? women : kind === 'm' ? men : [];
-  const mine = useMemo(() => phone.filter((v) => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => b.score - a.score).slice(0, 14), [phone, lang]);
+  const mine = useMemo(() => phoneVoices(phone, lang), [phone, lang]);
 
   const tiles = (
     <div className="vc-kinds" role="radiogroup" aria-label={tr('Kind of voice')}>
@@ -216,15 +243,15 @@ export function VoiceChooser({ lang, value, onChange, manage = false }: { lang: 
           </div>
           {mine.map((v) => (
             <div key={v.id} className="voice-row">
-              <button className="vplay" aria-label={`${tr('Hear')} ${phoneName(v)}`} onClick={() => void hearPhone(v.id, v.lang)}>
+              <button className="vplay" aria-label={`${tr('Hear')} ${v.title}`} onClick={() => void hearPhone(v.id, v.lang)}>
                 <Icon name={playing === 'p:' + v.id ? 'pause' : 'play'} size={16} />
               </button>
               <button role="radio" aria-checked={value === v.id} className={`action${value === v.id ? ' on' : ''}`} onClick={() => pick(v.id)}>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{phoneName(v)}</span>
+                  <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.title}</span>
                   <small className="muted mono" style={{ fontSize: 10.5 }}>
                     {v.lang}
-                    {v.natural ? ` · ${tr('natural')}` : ''}
+                    {/network$/i.test(v.id) ? ` · ${tr('needs a connection')}` : ''}
                   </small>
                 </span>
                 {value === v.id && <Icon name="check" />}

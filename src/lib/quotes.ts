@@ -55,7 +55,7 @@ export function quoteArt(q: Quote, width = 36): string {
   if (cur.trim()) lines.push(cur.trim());
   const shown = lines.slice(0, 7);
   if (lines.length > 7) shown[6] = shown[6].replace(/\s*\S*$/, '') + '…”';
-  const from = `— ${q.from.length > width - 8 ? q.from.slice(0, width - 9) + '…' : q.from}`;
+  const from = `- ${q.from.length > width - 8 ? q.from.slice(0, width - 9) + '…' : q.from}`;
   const inner = width - 4;
   const pad = (s: string, right = false) => (right ? ' '.repeat(Math.max(0, inner - s.length)) + s : s + ' '.repeat(Math.max(0, inner - s.length)));
   const top = ' .' + '-'.repeat(width - 2) + '.';

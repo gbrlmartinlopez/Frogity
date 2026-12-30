@@ -57,7 +57,7 @@ export function TypeSheet({ open, onClose, isPdf, mode, onMode, prep, pages, onR
                 {!prep.error && !prep.none && <p className="muted">{tr("You can switch now: the pages that are ready are shown and the rest appear as they’re converted. Listen opens once it’s complete.")}</p>}
               </div>
             ) : (
-              <p className="muted sheet-note">{tr("Liquid reflows the PDF to fit your screen — equations and figures are kept intact.")}</p>
+              <p className="muted sheet-note">{tr("Liquid reflows the PDF to fit your screen, equations and figures are kept intact.")}</p>
             )}
           </>
         )}

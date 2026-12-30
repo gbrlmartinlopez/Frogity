@@ -23,7 +23,7 @@ import {
   type Topic,
   type WeekPick,
 } from '../lib/interesting';
-import { isSaved, saveDay, savedPicture, setOfflineNews, useOfflineNews } from '../lib/offlineNews';
+import { isSaved, saveDay, savedPicture, setOfflineNews, useOfflineNews, hideOffer, wantsOffline } from '../lib/offlineNews';
 import { getSaved } from '../lib/newsStore';
 import { moodFor, type Mood } from '../lib/froggy';
 import { updateSettings, useStore } from '../lib/store';
@@ -167,7 +167,6 @@ type Detail =
 type AskCtx = { id: string; title: string; text: string; chips?: Chip[] };
 
 export function Interesting({ docs, onSwitch, onFindBooks }: { docs: DocMeta[]; onSwitch: () => void; onFindBooks: (q: string) => void }) {
-  const aiOk = useStore((s) => s.settings.aiOk);
   const [tab, setTab] = useState<Tab>('today');
   const [daily, setDaily] = useState<{ data: Daily; offline: boolean } | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -266,7 +265,7 @@ export function Interesting({ docs, onSwitch, onFindBooks }: { docs: DocMeta[]; 
       <Sheet open={!!detail} onClose={() => setDetail(null)} className="int-sheet">
         {detail && <DetailBody det={detail} d={daily?.data} setDetail={setDetail} onAsk={askAbout} onFindBooks={(q) => (setDetail(null), onFindBooks(q))} />}
       </Sheet>
-      <AskSheet open={!!ask} onClose={() => setAsk(null)} title={ask?.title ?? ''} docId={ask?.id ?? 'x'} chips={ask?.chips} getText={async () => ask?.text ?? ''} aiOk={aiOk} onConsent={() => updateSettings({ aiOk: true })} />
+      <AskSheet open={!!ask} onClose={() => setAsk(null)} title={ask?.title ?? ''} docId={ask?.id ?? 'x'} chips={ask?.chips} getText={async () => ask?.text ?? ''} />
     </div>
   );
 }
@@ -281,27 +280,54 @@ function ageLine(generated: string, offline: boolean) {
   if (h < 30) return `${offline ? 'offline · ' : ''}updated ${h < 24 ? 'today' : 'yesterday'} ${when} · refreshes through the day`;
   return `${offline ? 'offline · ' : ''}from ${Math.round(h / 24)} ${Math.round(h / 24) === 1 ? 'day' : 'days'} ago · waiting for a fresh copy`;
 }
-/** the day kept for the hours without a connection: offered here, and once on, how much is saved and when */
-function OfflineDay() {
+/**
+ * The day kept for the hours without a connection. At the top it is offered only to someone it would help (see wantsOffline), or shows
+ * how the saving goes; once saved it is one quiet line. For everyone else it is a line at the very end of the page.
+ */
+function OfflineDay({ end }: { end?: boolean }) {
   const on = useStore((s) => !!s.settings.offlineNews);
   const st = useOfflineNews();
+  const [offer, setOffer] = useState(wantsOffline);
+  useEffect(() => {
+    const f = () => setOffer(wantsOffline());
+    window.addEventListener('offline', f);
+    return () => window.removeEventListener('offline', f);
+  }, []);
   const act = (p: Promise<unknown>) => p.catch((e) => toast(tr((e as Error).message)));
   const time = st.at ? new Date(st.at).toLocaleString(loc(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-  return (
-    <button className="int-off" disabled={st.busy !== null} onClick={() => (tap('select'), void act(on ? saveDay(true) : setOfflineNews(true)))}>
-      <Icon name={on && st.at && st.busy === null ? 'check' : 'download'} size={16} />
-      <span>
-        <b>{st.busy !== null ? tr('Saving today to read offline') : on && st.at ? tr('Saved to read offline') : tr('Save the news to read offline')}</b>
+  const go = () => (tap('select'), void act(on ? saveDay(true) : setOfflineNews(true)));
+  if (end)
+    return !on && !offer && st.busy === null ? (
+      <button className="int-off-end mono" onClick={go}>
+        <Icon name="download" size={14} /> {tr('Going offline later? Save today’s news')}
+      </button>
+    ) : null;
+  if (st.busy === null && on && st.at)
+    return (
+      <button className="int-off saved" onClick={go} aria-label={`${tr('Saved to read offline')} · ${tr('Refresh')}`}>
+        <Icon name="check" size={14} />
         <small className="mono">
-          {st.busy !== null
-            ? `${Math.round(st.busy * 100)}%`
-            : on && st.at
-              ? `${st.articles} ${tr('articles')} · ${(st.bytes / 1e6).toFixed(1)} MB · ${time}`
-              : tr('a few MB a day, by itself, replaced each day')}
+          {tr('Saved to read offline')} · {st.articles} {tr('articles')} · {time}
         </small>
-      </span>
-      {st.busy !== null && <i style={{ transform: `scaleX(${st.busy})` }} />}
-    </button>
+      </button>
+    );
+  if (st.busy === null && !on && !offer) return null;
+  return (
+    <div className="int-off-row">
+      <button className="int-off" disabled={st.busy !== null} onClick={go}>
+        <Icon name="download" size={16} />
+        <span>
+          <b>{st.busy !== null ? tr('Saving today to read offline') : tr('Save the news to read offline')}</b>
+          <small className="mono">{st.busy !== null ? `${Math.round(st.busy * 100)}%` : on ? tr('saves by itself at the next connection') : tr('a few MB a day, by itself, replaced each day')}</small>
+        </span>
+        {st.busy !== null && <i style={{ transform: `scaleX(${st.busy})` }} />}
+      </button>
+      {!on && st.busy === null && (
+        <button className="int-off-x" aria-label={tr('Not now')} onClick={() => (hideOffer(), setOffer(false))}>
+          <Icon name="close" size={15} />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -441,6 +467,7 @@ function Today({ d, offline, mood, setDetail, wiki, onRefresh }: { d: Daily; off
           </ul>
         </div>
       )}
+      <OfflineDay end />
       <p className="int-foot mono">{tr("· · ·")}{'\n'}{tr("everything here is free, public and the same for everyone")}</p>
     </div>
   );
@@ -710,7 +737,7 @@ function ForYou({ book, d, setDetail, wiki }: { book?: DocMeta; d?: Daily; setDe
             <>
               <div className="int-wait inline">
                 <Froggy mood={book ? 'worried' : 'wink'} size="md" />
-                <p>{book ? 'Froggy could not find a good match this week — it will look again soon.' : 'Open a book and Froggy will pick an article that goes with it, a new one each week. Until then, here is Wikipedia’s article of the day.'}</p>
+                <p>{book ? 'Froggy could not find a good match this week: it will look again soon.' : 'Open a book and Froggy will pick an article that goes with it, a new one each week. Until then, here is Wikipedia’s article of the day.'}</p>
               </div>
               {d?.featured && (
                 <button className="tcard figure big" onClick={() => wiki(d.featured!.title)}>
@@ -826,7 +853,7 @@ function DetailBody({ det, d, setDetail, onAsk, onFindBooks }: { det: Detail; d?
       <h3>{tr("How the news is chosen")}</h3>
       <p>{tr("Froggy has no editors and does not pick sides. A few times a day, one shared list is built from the public feeds of more than twenty outlets on every continent: public broadcasters, independent papers, and commercial outlets from the left, the centre and the right, plus science, technology and good-news sources.")}</p>
       <p>{tr("The same story in several outlets becomes one card that names each of them. Stories that more outlets reported, in more parts of the world and across the political spectrum, come first. A mix of topics is kept on purpose, so the day is not only bad news: no more than about a third of the cards are heavy.")}</p>
-      <p>{tr("Each outlet has a rough position (left, centre, right) taken from public media-bias ratings. They are approximations, often disputed — a prompt to compare how different outlets tell a story, never a verdict.")}</p>
+      <p>{tr("Each outlet has a rough position (left, centre, right) taken from public media-bias ratings. They are approximations, often disputed, a prompt to compare how different outlets tell a story, never a verdict.")}</p>
       <p>{tr("Only a headline, a short summary and a credited picture are shown. The full story is fetched from the outlet when you ask for it, and every card links back to its source.")}</p>
     </div>
   );
@@ -911,7 +938,7 @@ function WikiReader({ det, setDetail, onAsk, onFindBooks }: { det: Extract<Detai
               <button className="pill ghost" onClick={() => onFindBooks(doc.title)}>{tr("Find free books")}</button>
             )}
           </div>
-          <span className="srcline mono static">{tr("source · Wikipedia — text free to share under CC BY-SA")}</span>
+          <span className="srcline mono static">{tr("source · Wikipedia · text free to share under CC BY-SA")}</span>
           <button className="srcline mono" onClick={() => openExternal(doc.url)}>{tr("open the original page ↗")}</button>
         </>
       )}
@@ -938,7 +965,7 @@ function EventDetail({ ev, setDetail, onAsk }: { ev: HistoryEvent; setDetail: (x
         </button>
       ))}
       <button className="pill ghost wide" onClick={() => onAsk({ id: 'day:' + ev.year + ev.text.slice(0, 20), title: `${ev.year}: ${ev.text.slice(0, 60)}`, text: `${ev.year}. ${ev.text}\n\n${(ev.pages ?? []).map((p) => `${p.title}: ${p.extract}`).join('\n\n')}`, chips: [{ label: 'What led to it', q: 'What led up to this event?' }, { label: 'What changed', q: 'What changed afterwards because of it?' }, { label: 'Explain simply', q: 'Explain this simply.' }, { label: 'Who was involved', q: 'Who were the main people involved, and what did they do?' }] })}>{tr("Ask Froggy about this")}</button>
-      <span className="srcline mono static">{tr("source · Wikipedia — On this day")}</span>
+      <span className="srcline mono static">{tr("source · Wikipedia · On this day")}</span>
     </div>
   );
 }
@@ -994,7 +1021,7 @@ function ReadDetail({ r, d, setDetail, onAsk }: { r: Read; d: Daily; setDetail: 
           <p className="byline mono">
             {art.site}{tr(" · ")}{Math.max(1, Math.round(art.words / 220))}{tr(" min read")}</p>
           <div className="article" dangerouslySetInnerHTML={{ __html: art.html }} />
-          <span className="srcline mono static">{tr("source · ")}{art.site}{tr(" — all rights belong to the publisher")}</span>
+          <span className="srcline mono static">{tr("source · ")}{art.site}{tr(" · all rights belong to the publisher")}</span>
         </>
       )}
       <div className="det-act">
@@ -1054,7 +1081,7 @@ function Spectrum({ d, s }: { d: Daily; s: Story }) {
           </span>
         </div>
       )}
-      <p className="sp-fine mono">{tr("rough positions from public media-bias ratings — approximate and disputed")}</p>
+      <p className="sp-fine mono">{tr("rough positions from public media-bias ratings, approximate and disputed")}</p>
     </div>
   );
 }
@@ -1122,7 +1149,7 @@ function StoryDetail({ s, start, d, setDetail, onAsk }: { s: Story; start?: numb
           </p>
           <button className="pill wide" onClick={() => read(0)}>{tr("Read the full story")}</button>
           <Spectrum d={d} s={s} />
-          {s.sources.length > 1 && <div className="tag mono">{tr("how each outlet tells it — tap to read that version")}</div>}
+          {s.sources.length > 1 && <div className="tag mono">{tr("how each outlet tells it: tap to read that version")}</div>}
           <ul className="src-list">
             {s.sources.map((x, i) => (
               <li key={x.url}>
@@ -1228,7 +1255,7 @@ function StoryDetail({ s, start, d, setDetail, onAsk }: { s: Story; start?: numb
                   }}
                 >{tr("Copy link")}</button>
               </div>
-              <span className="srcline mono static">{tr("source · ")}{art.site}{tr(" — all rights belong to the publisher")}</span>
+              <span className="srcline mono static">{tr("source · ")}{art.site}{tr(" · all rights belong to the publisher")}</span>
             </>
           )}
         </>

@@ -23,7 +23,6 @@ export function CharacterList({
   onColours,
   summary,
   aiOk,
-  onConsent,
   note,
 }: {
   docId: string;
@@ -34,7 +33,6 @@ export function CharacterList({
   /** Froggy's few lines on someone (only inside the book, where its text is at hand) */
   summary?: (c: CharEntry) => Promise<string>;
   aiOk?: boolean;
-  onConsent?: () => void;
   note?: string;
 }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -54,7 +52,6 @@ export function CharacterList({
   }, [docId, list]);
   const ask = async (c: CharEntry) => {
     if (!summary) return;
-    if (!aiOk) onConsent?.();
     setAsking(c.name);
     try {
       const t = await summary(c);
@@ -134,14 +131,14 @@ export function CharacterList({
             )}
             {isOpen && (
               <div className="char-more">
-                {!sums[c.name] && summary && (
+                {!sums[c.name] && summary && aiOk && (
                   <button className="lk-book-ask" disabled={asking === c.name} onClick={() => void ask(c)}>
                     {asking === c.name ? (
                       <PixelLoader size={4} label="reading the passages" />
                     ) : (
                       <>
                         <b>{tr('Who is this? Ask Froggy')}</b>
-                        <small className="mono">{tr('free AI · only the sentences you have already read are sent')}</small>
+                        <small className="mono">{tr('AI, with your key · only the sentences you have already read are sent')}</small>
                       </>
                     )}
                   </button>

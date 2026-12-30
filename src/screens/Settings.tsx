@@ -3,6 +3,7 @@ import { tr } from '../lib/i18n';
 import { StorageTools } from './StorageTools';
 import { useEffect, useRef, useState } from 'react';
 import { updateSettings, useStore } from '../lib/store';
+import { docsWord, say } from '../lib/cheer';
 import { Icon } from '../ui/Icon';
 import { Ruler, Segmented, Sheet, Toggle, toast } from '../ui/kit';
 import { isNative } from '../lib/native';
@@ -12,7 +13,10 @@ import { formatSize } from '../lib/library';
 import { FontsSheet } from '../reader/sheets';
 import { About } from './About';
 import { loc, useLang } from '../lib/i18n';
-import { APP_VERSION, displayVersion } from '../lib/config';
+import { APP_VERSION, PLAY_URL } from '../lib/config';
+import { openExternal } from '../lib/native';
+import { PrivacySheet } from '../ui/PrivacySheet';
+import { FroggyKey } from './FroggyKey';
 import { fontById } from '../lib/fonts';
 import { detectLang } from '../lib/voices';
 import { PLAN_LANGS, readLangs, runPlan } from '../lib/downloads';
@@ -34,6 +38,7 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
   const [dicts, setDicts] = useState(false);
   const [voices, setVoices] = useState(false);
   const [about, setAbout] = useState(false);
+  const [priv, setPriv] = useState(false);
   const [news, setNews] = useState(false);
   const [adv, setAdv] = useState(false);
   const [folders, setFolders] = useState<LinkedFolder[]>([]);
@@ -238,15 +243,8 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
           </div>
         )}
 
-        <div className="section-label">{tr("froggy (free ai)")}</div>
-        <div className="row">
-          <Icon name="frog" />
-          <div className="grow">
-            <div className="row-label">{tr("Froggy, your reading companion")}</div>
-            <div className="row-sub">{tr("Froggy answers questions about what you read. It sends your question and a few short excerpts to a free open AI service. Off until you turn it on.")}</div>
-          </div>
-          <Toggle on={s.aiOk} onChange={(v) => updateSettings({ aiOk: v })} label="Froggy" />
-        </div>
+        <div className="section-label">{tr("froggy")}</div>
+        <FroggyKey />
 
         <div className="section-label">{tr("files")}</div>
         {isNative && (
@@ -258,7 +256,7 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
                   <div className="row-label" style={{ fontSize: 15 }}>
                     {f.name}
                   </div>
-                  <div className="row-sub">{tr("linked · ")}{docs.filter((d) => d.folder === f.uri).length}{tr(" documents")}</div>
+                  <div className="row-sub">{tr("linked · ")}{docsWord(docs.filter((d) => d.folder === f.uri).length)}</div>
                 </div>
                 <button
                   className="pill sm ghost"
@@ -274,14 +272,14 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
               <Icon name="plus" />
               <div className="grow">
                 <div className="row-label">{tr("Link a folder")}</div>
-                <div className="row-sub">{tr("Documents inside appear in your library without being copied. Android won’t allow linking the Downloads folder itself — use Add → Files for those.")}</div>
+                <div className="row-sub">{tr("Documents inside appear in your library without being copied. Android won’t allow linking the Downloads folder itself: use Add → Files for those.")}</div>
               </div>
               <button
                 className="pill sm"
                 onClick={async () => {
                   const r = await linkFolder();
                   setFolders(await getFolders());
-                  if (r.folder) toast(`${r.added} documents added`);
+                  if (r.folder) toast(say(r.added === 1 ? '{n} document added' : '{n} documents added', { n: r.added }));
                 }}
               >{tr("Choose")}</button>
             </div>
@@ -339,7 +337,7 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
           <div className="grow">
             <div className="row-label">{tr("Storage")}</div>
             <div className="row-sub">
-              {docs.length}{tr(" documents")}{usage ? ` · ${usage} used` : ''}{tr(" · all on this device")}</div>
+              {docsWord(docs.length)}{usage ? ` · ${usage} used` : ''}{tr(" · all on this device")}</div>
           </div>
         </div>
         <button className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => { onClose(); updateSettings({ onboarded: false }); }}>
@@ -371,7 +369,40 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
             <div className="row-label">{tr("Version")}</div>
             <div className="row-sub">{tr("What's new, and what came before")}</div>
           </div>
-          <span className="ver mono">{displayVersion()}</span>
+          <span className="ver mono">{APP_VERSION}</span>
+          <Icon name="right" size={18} />
+        </button>
+        <div className="row">
+          <Icon name="back" />
+          <div className="grow">
+            <div className="row-label">{tr('Ask before leaving')}</div>
+            <div className="row-sub">{tr('When you press Back on the main screen')}</div>
+          </div>
+          <Toggle on={s.askExit !== false} onChange={(v) => updateSettings({ askExit: v })} label="Ask before leaving" />
+        </div>
+        <div className="section-label">{tr('help Frogity')}</div>
+        <button className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => void openExternal(PLAY_URL)}>
+          <Icon name="star" />
+          <div className="grow">
+            <div className="row-label">{tr('Rate this app')}</div>
+            <div className="row-sub">{tr('On Google Play. An honest line helps other readers find it')}</div>
+          </div>
+          <Icon name="right" size={18} />
+        </button>
+        <button className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => window.dispatchEvent(new Event('frogity:feedback'))}>
+          <Icon name="pen" />
+          <div className="grow">
+            <div className="row-label">{tr('Send feedback or report a problem')}</div>
+            <div className="row-sub">{tr('By email. We read every message')}</div>
+          </div>
+          <Icon name="right" size={18} />
+        </button>
+        <button className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => setPriv(true)}>
+          <Icon name="info" />
+          <div className="grow">
+            <div className="row-label">{tr('Privacy policy')}</div>
+            <div className="row-sub">{tr('Opens here, also offline')}</div>
+          </div>
           <Icon name="right" size={18} />
         </button>
         <button className="row" style={{ width: '100%', textAlign: 'left' }} onClick={() => setAbout(true)}>
@@ -388,13 +419,14 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
           <button className="pill ghost" onClick={() => void import("../lib/samples").then(m => m.addSamples(Date.now())).then(() => toast("Sample books added"))}>{tr("Add optional sample books")}</button>
         </div>
         <div style={{ textAlign: 'center', padding: '26px 0 10px' }} className="mono muted">
-          <div style={{ fontSize: 11 }}>{tr("frogity ")}{displayVersion()}{tr(" · free · no ads · no accounts · no tracking")}</div>
-          <div style={{ fontSize: 10.5, marginTop: 6, lineHeight: 1.5 }}>{tr("Your library stays on this phone.")}<br />{tr("Only word lookups, saved links and Ask use the internet.")}</div>
+          <div style={{ fontSize: 11 }}>{tr("frogity ")}{APP_VERSION}{tr(" · free · no ads · no accounts · no tracking")}</div>
+          <div style={{ fontSize: 10.5, marginTop: 6, lineHeight: 1.5 }}>{tr("Your library stays on this phone.")}<br />{tr("Only word lookups, saved links and the news use the internet.")}</div>
         </div>
       </div>
       <FontsSheet open={fonts} onClose={() => setFonts(false)} />
       <DictsSheet open={dicts} onClose={() => setDicts(false)} />
       <VoicePrefSheet open={voices} onClose={() => setVoices(false)} lang={VOICE_LANGS.some((l) => l.code === s.lang) ? s.lang : 'en'} />
+      <PrivacySheet open={priv} onClose={() => setPriv(false)} />
       <About open={about} onClose={() => setAbout(false)} />
       <WhatsNew open={news} version={APP_VERSION} onClose={() => setNews(false)} />
     </Sheet>

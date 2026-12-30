@@ -309,6 +309,37 @@ public class IncomingPlugin extends Plugin {
         });
     }
 
+    /** The phone's own font size (1 = normal): the page makes its whole interface that much larger. */
+    @PluginMethod
+    public void fontScale(final PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("scale", (double) getContext().getResources().getConfiguration().fontScale);
+        call.resolve(r);
+    }
+
+    /** Google Play's own rating card. Play decides whether it appears; nothing here depends on it. */
+    @PluginMethod
+    public void review(final PluginCall call) {
+        final JSObject r = new JSObject();
+        try {
+            final com.google.android.play.core.review.ReviewManager m = com.google.android.play.core.review.ReviewManagerFactory.create(getContext());
+            m.requestReviewFlow().addOnCompleteListener(req -> {
+                if (!req.isSuccessful() || getActivity() == null) {
+                    r.put("ok", false);
+                    call.resolve(r);
+                    return;
+                }
+                m.launchReviewFlow(getActivity(), req.getResult()).addOnCompleteListener(x -> {
+                    r.put("ok", true);
+                    call.resolve(r);
+                });
+            });
+        } catch (Throwable e) {
+            r.put("ok", false);
+            call.resolve(r);
+        }
+    }
+
     /** Switch Android's own text-selection popup on or off (off while reading, on inside text boxes). */
     @PluginMethod
     public void setNativeSelectionMenu(final PluginCall call) {

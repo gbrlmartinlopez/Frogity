@@ -102,11 +102,11 @@ async function get(url: string, ms = 12000, accept?: string): Promise<Response> 
   const t = setTimeout(() => ac.abort(), ms);
   try {
     const r = await fetch(url, { signal: ac.signal, headers: accept ? { Accept: accept } : undefined });
-    if (r.status === 429) throw new Error('That catalogue is busy right now — try again in a minute.');
+    if (r.status === 429) throw new Error('That catalogue is busy right now: try again in a minute.');
     if (!r.ok) throw new Error(`The catalogue answered ${r.status}.`);
     return r;
   } catch (e) {
-    if ((e as Error).name === 'AbortError') throw new Error('That catalogue is slow right now — try again, or pick another tab.');
+    if ((e as Error).name === 'AbortError') throw new Error('That catalogue is slow right now: try again, or pick another tab.');
     throw e;
   } finally {
     clearTimeout(t);
@@ -393,7 +393,7 @@ async function shop(q: string, page: number): Promise<Page> {
       });
     }
   }
-  if (!items.length && !g) throw new Error('The book catalogues are busy right now — try again in a minute.');
+  if (!items.length && !g) throw new Error('The book catalogues are busy right now: try again in a minute.');
   return { items, next: g?.totalItems && page * per < g.totalItems ? page + 1 : undefined };
 }
 

@@ -63,6 +63,7 @@ const PATTERNS: { re: RegExp; es: string; fr: string }[] = [
   { re: /^(\d+) of (\d+) free questions left today$/, es: '$1 de $2 preguntas gratis hoy', fr: '$1 questions gratuites sur $2 aujourd’hui' },
   { re: /^level (\d+)$/, es: 'nivel $1', fr: 'niveau $1' },
   { re: /^sling level (\d+) · deep cuts level (\d+)$/, es: 'honda nivel $1 · joyas ocultas nivel $2', fr: 'fronde niveau $1 · pépites niveau $2' },
+  { re: /^(\d+) min read · (\d+) to go$/, es: '$1 min leídos · faltan $2', fr: '$1 min lues · encore $2' },
   { re: /^(\d+) min to today’s goal$/, es: '$1 min para la meta de hoy', fr: '$1 min pour l’objectif du jour' },
   { re: /^from (\d+) days? ago · waiting for a fresh copy$/, es: 'de hace $1 d · esperando una copia nueva', fr: 'd’il y a $1 j · en attente d’une copie à jour' },
   { re: /^offline · from (\d+) days? ago · waiting for a fresh copy$/, es: 'sin conexión · de hace $1 d · esperando una copia nueva', fr: 'hors ligne · d’il y a $1 j · en attente d’une copie à jour' },
@@ -98,7 +99,7 @@ const PATTERNS: { re: RegExp; es: string; fr: string }[] = [
   { re: /^now$/, es: 'ahora', fr: 'maintenant' },
   { re: /^yesterday$/, es: 'ayer', fr: 'hier' },
   { re: /^on now · (\d+) days? left$/, es: 'en curso · quedan $1 d', fr: 'en cours · encore $1 j' },
-  { re: /^ended (\d+) days ago$/, es: 'terminó hace $1 días', fr: 'terminé il y a $1 jours' },
+  { re: /^ended (\d+) days? ago$/, es: 'terminó hace $1 días', fr: 'terminé il y a $1 jours' },
   { re: /^in ([\d.]+) years$/, es: 'en $1 años', fr: 'dans $1 ans' },
   { re: /^(\d+)\s?m ago$/, es: 'hace $1 min', fr: 'il y a $1 min' },
   { re: /^(\d+)\s?min ago$/, es: 'hace $1 min', fr: 'il y a $1 min' },
@@ -112,6 +113,9 @@ const PATTERNS: { re: RegExp; es: string; fr: string }[] = [
   { re: /^nothing on your shelf matches “(.+)”$/, es: 'nada en tu estantería coincide con “$1”', fr: 'rien sur votre étagère ne correspond à « $1 »' },
 ];
 
+/** "1 días" is "1 día": the patterns are written in the plural */
+const one = (t: string) => t.replace(/(^|[^\d.,])1 (días|medios|noticias|preguntas|semanas|meses|años|campos rellenados|jours|médias|articles|questions|semaines|ans|champs remplis)(?![\p{L}])/gu, (_m, a: string, w: string) => `${a}1 ${w === 'meses' ? 'mes' : w.replace(/s(?= |$)/g, '')}`);
+
 export function tr(s: string, lang: Lang = getLang()): string {
   if (lang === 'en') return s;
   const lead = s.match(/^\s*/)![0];
@@ -120,7 +124,7 @@ export function tr(s: string, lang: Lang = getLang()): string {
   if (!core) return s;
   const hit = TABLES[lang].get(core);
   if (hit) return lead + hit + trail;
-  for (const p of PATTERNS) if (p.re.test(core)) return lead + core.replace(p.re, p[lang]) + trail;
+  for (const p of PATTERNS) if (p.re.test(core)) return lead + one(core.replace(p.re, p[lang])) + trail;
   const place = countryName(core, lang);
   if (place) return lead + place + trail;
   const dated = monthWords(core, lang);

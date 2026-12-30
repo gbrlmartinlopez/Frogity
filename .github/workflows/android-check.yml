@@ -1,0 +1,53 @@
+# Runs the app on a real Android (an emulator): the natural voice in the phone's own engine, words selected on PDF pages with large
+# letters set on the phone, the back button, the dictionary online. See scripts/android/check.cjs.
+name: Android check
+
+on:
+  push:
+    branches: ['ccr-**']
+    paths: ['src/**', 'android/**', 'scripts/android/**', '.github/workflows/android-check.yml', 'package-lock.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_ANDROID_CHECK: '1'
+      - run: npx cap sync android
+      - run: cd android && ./gradlew assembleDebug --no-daemon -q
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: node scripts/android/check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-check
+          path: android-check/

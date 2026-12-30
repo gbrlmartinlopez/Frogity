@@ -228,7 +228,7 @@ export const enqueue = <T,>(fn: () => Promise<T>): Promise<T> => miscLane.add(''
 function whyFailed(e: unknown): string {
   const m = String((e as Error)?.message ?? e);
   if (e instanceof Stalled) return 'It stopped making progress.';
-  if (/file missing|moved or deleted|not found/i.test(m)) return 'The file couldn’t be read — it may have been moved or deleted.';
+  if (/file missing|moved or deleted|not found/i.test(m)) return 'The file couldn’t be read: it may have been moved or deleted.';
   if (/password/i.test(m)) return 'This PDF is protected with a password.';
   if (/invalid pdf|corrupt|unexpected/i.test(m)) return 'This PDF looks damaged.';
   return 'Something went wrong while converting it.';

@@ -25,7 +25,7 @@ export function CoverPicker({ doc, onClose }: { doc: DocMeta | null; onClose: ()
     setBusy(key);
     const ok = await run().catch(() => false);
     setBusy(null);
-    if (ok === false) toast(tr('That picture could not be used — try another'));
+    if (ok === false) toast(tr('That picture could not be used: try another'));
     else {
       toast(tr('Cover changed'));
       onClose();
@@ -54,7 +54,7 @@ export function CoverPicker({ doc, onClose }: { doc: DocMeta | null; onClose: ()
         if (!group.length) return null;
         return (
           <div key={k}>
-            <div className="cp-head">{k === 'edition' ? tr('Covers of this book') : tr('Open pictures that fit — the title is set over them')}</div>
+            <div className="cp-head">{k === 'edition' ? tr('Covers of this book') : tr('Open pictures that fit: the title is set over them')}</div>
             <div className="cp-grid">
               {group.map((c) => (
                 <button key={c.url} className={`cp-item${busy === c.url ? ' busy' : ''}`} onClick={() => void pick(c.url, () => useCover(doc, c))} disabled={!!busy} aria-label={`${tr('Cover from')} ${c.from}`}>

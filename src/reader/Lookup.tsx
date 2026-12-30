@@ -19,8 +19,8 @@ export interface CharacterLookup {
   /** surely a name (opens first), or maybe a figure of the story ("the fox": offered after the dictionary) */
   strong: boolean;
   summary: () => Promise<string>;
+  /** a model to summarise with (the reader's own key) */
   aiOk: boolean;
-  onConsent: () => void;
 }
 
 function InThisBook({ c }: { c: CharacterLookup }) {
@@ -64,11 +64,6 @@ function InThisBook({ c }: { c: CharacterLookup }) {
           {err}{' '}
           <button style={{ color: '#6fa8ff', fontWeight: 600 }} onClick={run}>{tr('Try again')}</button>
         </p>
-      ) : !c.aiOk ? (
-        <button className="lk-book-ask" onClick={() => (tap('select'), c.onConsent(), run())}>
-          <b>{tr('Who is this? Ask Froggy')}</b>
-          <small className="mono">{tr('free AI · only the sentences you have already read are sent')}</small>
-        </button>
       ) : null}
       {c.info.first && (
         <div className="lk-book-q">
@@ -103,7 +98,13 @@ export function SaveMarkIcon({ size = 19, off = false }: { size?: number; off?: 
 
 export function LookupCard({ word, lang = 'en', onClose, onHighlight, character }: { word: string | null; lang?: string; onClose: () => void; onHighlight?: () => void; character?: CharacterLookup | null }) {
   const [saved, setSaved] = useState(false);
-  const w = word ? normalizeWord(word) : '';
+  // (a base word can be opened from one of its forms, and back)
+  const [over, setOver] = useState<{ from: string; w: string } | null>(null);
+  useEffect(() => {
+    if (!word) setOver(null);
+  }, [word]);
+  const asked = word ? normalizeWord(word) : '';
+  const w = asked && over?.from === asked ? over.w : asked;
   const [tab, setTab] = useState<Tab>('define');
   const [def, setDef] = useState<Definition | null | undefined>();
   const [ety, setEty] = useState<Origin | null | undefined>();
@@ -166,7 +167,13 @@ export function LookupCard({ word, lang = 'en', onClose, onHighlight, character 
     <>
       <div className={`scrim${closing ? ' out' : ''}`} style={{ background: 'rgba(0,0,0,.08)' }} onClick={close} />
       <div className={`lookup${closing ? ' out' : ''}`} role="dialog" aria-label={`Lookup ${w}`}>
-        <div className="lk-word">{w.toLowerCase()}</div>
+        {w !== asked ? (
+          <button className="lk-word lk-back" onClick={() => (tap('select'), setOver(null))}>
+            ← {asked.toLowerCase()}
+          </button>
+        ) : (
+          <div className="lk-word">{w.toLowerCase()}</div>
+        )}
         {gallery.length > 0 && <Gallery key={`${w}-${tab === 'wiki'}`} images={gallery} onOpen={setZoomImg} onBroken={(src) => setBad((b) => new Set(b).add(src))} />}
         <div className="lk-title">
           <h2>{title}</h2>
@@ -213,7 +220,7 @@ export function LookupCard({ word, lang = 'en', onClose, onHighlight, character 
               <button style={{ color: '#6fa8ff', fontWeight: 600 }} onClick={() => setAttempt((a) => a + 1)}>{tr("Try again")}</button>
             </p>
           ) : offline && loading ? (
-            <p className="lk-muted">{tr("You're offline. Lookups need a connection — everything else works offline.")}</p>
+            <p className="lk-muted">{tr("You're offline. Lookups need a connection: everything else works offline.")}</p>
           ) : loading ? (
             <div style={{ padding: '18px 0' }}>
               <PixelLoader size={5} label="looking up" />
@@ -222,8 +229,15 @@ export function LookupCard({ word, lang = 'en', onClose, onHighlight, character 
             def ? (
               <>
                 <DictExtras word={w} lang={lang} />
-                {def.meanings.slice(0, 3).map((m) => (
-                  <div key={m.pos} className="lk-mean">
+                {def.meanings.slice(0, 4).map((m, k) => (
+                  <div key={k} className="lk-mean">
+                    {m.base && m.base !== def.meanings[k - 1]?.base && (
+                      <button className="lk-base" onClick={() => (tap('select'), setOver({ from: asked, w: m.base! }))} aria-label={`${tr('Base word')}: ${m.base}`}>
+                        <small className="mono">{m.form && !m.defs.some((d) => d.d === m.form) ? m.form : tr('comes from')}</small>
+                        <b>{m.base}</b>
+                        <Icon name="right" size={14} />
+                      </button>
+                    )}
                     <div className="lk-pos mono">{m.pos}</div>
                     <ol>
                       {m.defs.slice(0, 3).map((d, i) => (
@@ -275,7 +289,7 @@ export function LookupCard({ word, lang = 'en', onClose, onHighlight, character 
           )}
         </div>
         <div className="lk-foot">
-          <span className="lk-credit">{tab === 'book' ? tr('from the book itself · summary by Froggy') : tab === 'define' || tab === 'origin' ? 'Wiktionary · CC BY-SA 4.0' : 'Wikipedia · CC BY-SA 4.0 · pictures: Wikimedia'}</span>
+          <span className="lk-credit">{tab === 'book' ? tr(character?.aiOk ? 'from the book itself · summary by Froggy' : 'from the book itself') : tab === 'define' || tab === 'origin' ? 'Wiktionary · CC BY-SA 4.0' : 'Wikipedia · CC BY-SA 4.0 · pictures: Wikimedia'}</span>
           {tab !== 'book' && (
             <button onClick={() => openExternal(moreUrl)}>{tr("More ")}<Icon name="right" size={14} />
             </button>

@@ -1,12 +1,11 @@
 import { tr } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as db from '../lib/db';
-import { ask, askQuota, chunk, type Msg } from '../lib/ai';
+import { aiKey, aiService, ask, reportAiMail, type Msg } from '../lib/ai';
 import { line, type Mood } from '../lib/froggy';
 import { Icon } from '../ui/Icon';
 import { Froggy } from '../ui/Froggy';
 import { PixelLoader, Sheet, toast } from '../ui/kit';
-import { SUPPORT_EMAIL } from '../lib/config';
 import { openExternal, shareText } from '../lib/native';
 import { renderRich } from '../lib/formats/flow';
 
@@ -38,7 +37,7 @@ interface Saved {
 /**
  * Froggy: the reading companion. It remembers the conversation for each book (on the phone), comes with one-tap things to
  * ask, and its face follows what it is doing — thinking while it works, pleased when it answers, worried when something
- * goes wrong, asleep when the day's free answers are used up.
+ * goes wrong. Its answers are made on the phone from the text, or by a model when the reader has given it a key.
  */
 export function AskSheet({
   open,
@@ -49,8 +48,6 @@ export function AskSheet({
   getText,
   selection,
   chips: given,
-  aiOk,
-  onConsent,
 }: {
   open: boolean;
   onClose: () => void;
@@ -61,8 +58,6 @@ export function AskSheet({
   selection?: string;
   /** what to offer as one-tap questions (the default is for a book) */
   chips?: { label: string; q: string }[];
-  aiOk: boolean;
-  onConsent: () => void;
 }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -76,21 +71,15 @@ export function AskSheet({
     const t = setTimeout(() => setSlow(true), 12_000);
     return () => clearTimeout(t);
   }, [busy]);
-  const passages = useRef<string[] | null>(null);
   const abort = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const sel = useRef<string | undefined>(undefined);
-  const [left, setLeft] = useState<{ left: number; cap: number } | null>(null);
   const loaded = useRef(false);
   const seed = useRef(String(Date.now()));
 
   useEffect(() => {
     if (!open) return;
     sel.current = selection;
-    askQuota().then((q) => {
-      setLeft(q);
-      if (q.left <= 0) setMood('sleepy');
-    });
     if (!loaded.current) {
       loaded.current = true;
       db.get<Saved>('kv', `froggy:${docId}`).then((s) => s?.msgs?.length && Date.now() - s.at < 30 * 864e5 && setMsgs(s.msgs));
@@ -119,20 +108,17 @@ export function AskSheet({
     setMood('dizzy');
     abort.current = new AbortController();
     try {
-      passages.current = chunk(await getText());
-      const r = await ask({ title, docId, passages: passages.current, question, history, selection: sel.current, lang, signal: abort.current.signal });
-      setMsgs((m) => [...m, { role: 'assistant', content: r.text, sources: r.sources }]);
+      // (the thinking face is seen for a moment, also when the answer is there at once)
+      const [text] = await Promise.all([getText(), new Promise((r) => setTimeout(r, 350))]);
+      const r = await ask({ title, docId, text, question, history, selection: sel.current, lang, signal: abort.current.signal });
+      setMsgs((m) => [...m, { role: 'assistant', content: r.text, sources: r.sources, here: r.here, note: r.note, quiz: r.quiz }]);
       setMood(r.text.length > 500 ? 'smug' : 'happy');
       setTalk(true);
       setTimeout(() => setTalk(false), Math.min(2600, 600 + r.text.length * 8));
-      askQuota().then((q2) => {
-        setLeft(q2);
-        if (q2.left <= 0) setMood('sleepy');
-      });
     } catch (e) {
       if ((e as Error).name !== 'AbortError') {
         setErr((e as Error).message || 'Something went wrong.');
-        setMood(/today/.test((e as Error).message) ? 'sleepy' : 'worried');
+        setMood('worried');
       }
     } finally {
       setBusy(false);
@@ -146,23 +132,12 @@ export function AskSheet({
   return (
     <Sheet open={open} onClose={onClose} className="ask">
       <div className="ask-body">
-        {!aiOk ? (
-          <div className="ask-consent">
-            <div className="ask-frog">
-              <Froggy mood="happy" size="lg" />
-            </div>
-            <h4>{tr("Meet Froggy")}</h4>
-            <p>{tr("Froggy reads along and answers questions about this document. It is free and needs no account. When you ask, the document title, recent conversation, your question and a few short excerpts from the document are sent to an open AI service (Pollinations). Nothing else leaves your phone.")}</p>
-            <p className="muted">{tr("Skip it for private documents. Everything else in Frogity stays on the device.")}</p>
-            <button className="pill" onClick={onConsent}>{tr("Say hello to Froggy")}</button>
-          </div>
-        ) : (
-          <>
+        <>
             <div className="ask-head">
               <Froggy mood={face} talk={talk} size="sm" />
               <div className="ask-who">
                 <b>{tr("Froggy")}</b>
-                <span className="mono">{busy ? line('thinking', seed.current + msgs.length) : sel.current ? 'about your selection' : title.length > 30 ? title.slice(0, 30) + '…' : title}</span>
+                <span className="mono">{busy ? line('thinking', seed.current + msgs.length) : sel.current ? tr('about your selection') : title.length > 30 ? title.slice(0, 30) + '…' : title}</span>
               </div>
               {!!msgs.length && (
                 <button
@@ -172,7 +147,6 @@ export function AskSheet({
                     setMsgs([]);
                     setErr(null);
                     setMood('wink');
-                    passages.current = null;
                   }}
                 >{tr("new chat")}</button>
               )}
@@ -185,7 +159,7 @@ export function AskSheet({
                   <div className="ask-chips">
                     {chips.map((c) => (
                       <button key={c.label} onClick={() => send(c.q)}>
-                        {c.label}
+                        {tr(c.label)}
                       </button>
                     ))}
                   </div>
@@ -196,6 +170,7 @@ export function AskSheet({
                   <div key={i} className="ask-wrap">
                     <div className="ask-msg assistant rich" dangerouslySetInnerHTML={{ __html: renderRich(m.content, true) }} />
                     {!!m.sources?.length && <details className="answer-sources"><summary>{tr('Source excerpts used')}</summary>{m.sources.map((source, n) => <blockquote key={n}><b>[{n+1}]</b> {source}<button className="pill sm ghost" onClick={() => { window.dispatchEvent(new CustomEvent('frogity:passage', { detail: source.slice(0,60) })); onClose(); }}>{tr('Find passage')}</button></blockquote>)}</details>}
+                    {m.note && <p className="ask-note mono">{tr(m.note)}</p>}
                     <div className="ask-acts">
                       <button
                         onClick={() => {
@@ -203,13 +178,8 @@ export function AskSheet({
                           toast('Copied');
                         }}
                       >{tr("Copy")}</button>
-                      <button onClick={() => shareText(`${m.content}\n\n— Froggy, reading “${title}”`)}>{tr("Share")}</button>
-                      <button
-                        className="ask-report"
-                        onClick={() =>
-                          openExternal(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Frogity: problem with an AI answer')}&body=${encodeURIComponent(`Question: ${msgs[i - 1]?.content ?? ''}\n\nAnswer: ${m.content}\n\nWhat was wrong:\n`)}`)
-                        }
-                      >{tr("Report")}</button>
+                      <button onClick={() => shareText(`${m.content}\n\n- Froggy, reading “${title}”`)}>{tr("Share")}</button>
+                      <button className="ask-report" onClick={() => openExternal(reportAiMail(msgs[i - 1]?.content ?? '', m.content))}>{tr("Report")}</button>
                     </div>
                   </div>
                 ) : (
@@ -222,7 +192,7 @@ export function AskSheet({
                 <div className="ask-msg assistant">
                   <PixelLoader size={4} gap={2} label="Froggy is thinking" />
                   {slow && (
-                    <p className="ask-slow mono">{tr("still thinking — the free service can be slow.")}{' '}
+                    <p className="ask-slow mono">{tr('still thinking…')}{' '}
                       <button onClick={() => abort.current?.abort()} style={{ textDecoration: 'underline' }}>{tr("stop")}</button>
                     </p>
                   )}
@@ -231,18 +201,22 @@ export function AskSheet({
               {err && (
                 <div className="ask-msg err">
                   {err}{' '}
-                  {!/today/.test(err) && (
-                    <button onClick={() => send(msgs[msgs.length - 1]?.content ?? '', true)} style={{ fontWeight: 600, textDecoration: 'underline' }}>{tr("Retry")}</button>
-                  )}
+                  <button onClick={() => send(msgs[msgs.length - 1]?.content ?? '', true)} style={{ fontWeight: 600, textDecoration: 'underline' }}>{tr("Retry")}</button>
                 </div>
               )}
               {!!msgs.length && !busy && !err && (
                 <div className="ask-chips follow">
-                  {['Tell me more', 'Shorter', 'An example'].map((q) => (
-                    <button key={q} onClick={() => send(q === 'Shorter' ? 'Say that in two sentences.' : q === 'An example' ? 'Give me a concrete example.' : 'Tell me more about that.')}>
-                      {q}
-                    </button>
-                  ))}
+                  {msgs[msgs.length - 1].quiz
+                    ? msgs[msgs.length - 1].quiz!.items[msgs[msgs.length - 1].quiz!.at].options.map((q) => (
+                        <button key={q} onClick={() => send(q)}>
+                          {q}
+                        </button>
+                      ))
+                    : ['Tell me more', 'Shorter', 'An example'].map((q) => (
+                        <button key={q} onClick={() => send(q === 'Shorter' ? 'Say that in two sentences.' : q === 'An example' ? 'Give me a concrete example.' : 'Tell me more about that.')}>
+                          {tr(q)}
+                        </button>
+                      ))}
                 </div>
               )}
               <div ref={end} />
@@ -259,16 +233,11 @@ export function AskSheet({
                 <Icon name="up" size={18} stroke={2.4} />
               </button>
             </form>
-            {left && (
-              <p className={`ask-quota mono${left.left <= 5 ? ' low' : ''}`}>
-                {left.left <= 0 ? 'Froggy is asleep until midnight' : `${left.left} of ${left.cap} free questions left today`}
-              </p>
-            )}
-            <p className="ask-ai mono">{tr("Froggy is an AI and can be wrong. Check anything that matters in the document itself.")}{' '}
+            <p className="ask-ai mono">
+              {aiKey() ? `${tr('Answers by')} ${aiService()} ${tr('(AI, with your key). It can be wrong: check anything that matters in the document itself.')}` : tr('Froggy answers on your phone, only from what the text says. Nothing is sent.')}{' '}
               <button onClick={() => window.dispatchEvent(new CustomEvent('frogity:about', { detail: 'ai' }))} style={{ textDecoration: 'underline' }}>{tr("How it works")}</button>
             </p>
-          </>
-        )}
+        </>
       </div>
     </Sheet>
   );

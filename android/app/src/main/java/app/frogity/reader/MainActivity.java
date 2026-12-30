@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(IconPlugin.class);
         registerPlugin(IncomingPlugin.class);
         registerPlugin(ListenPlugin.class);
+        registerPlugin(VoicePlugin.class);
         registerPlugin(WidgetPlugin.class);
         registerPlugin(WorkPlugin.class);
         super.onCreate(savedInstanceState);
@@ -24,6 +25,13 @@ public class MainActivity extends BridgeActivity {
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
+        // Android enlarges every letter in the page by the phone's own font size, and never draws one under 8 px. On an original page
+        // the words you select lie in an invisible layer over the picture: enlarged, they no longer lie on the printed ones, and
+        // holding a word marked its neighbour. The page scales itself by the phone's font size instead, all of it
+        // together (Incoming.fontScale, main.tsx).
+        s.setTextZoom(100);
+        s.setMinimumFontSize(1);
+        s.setMinimumLogicalFontSize(1);
     }
 
     @Override

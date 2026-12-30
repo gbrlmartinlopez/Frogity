@@ -72,7 +72,7 @@ export function ScanSheet({ files, onClose, onDone }: { files: File[] | null; on
     await saveDoc(meta);
     pages.forEach((p) => URL.revokeObjectURL(p.url));
     setBusy(null);
-    toast(ocr ? 'Scanned — reading the words in the background' : 'Scanned');
+    toast(ocr ? 'Scanned: reading the words in the background' : 'Scanned');
     onDone(id);
   };
 
@@ -125,7 +125,7 @@ export function ScanSheet({ files, onClose, onDone }: { files: File[] | null; on
             <div className="row">
               <div className="grow">
                 <div className="row-label">{tr("Recognise text")}</div>
-                <div className="row-sub">{tr("On-device OCR — search, listen, define, convert")}</div>
+                <div className="row-sub">{tr("On-device OCR, search, listen, define, convert")}</div>
               </div>
               <Toggle on={ocr} onChange={setOcr} label="Recognise text" />
             </div>

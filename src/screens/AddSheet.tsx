@@ -130,7 +130,7 @@ export function AddSheet({
             }}
           >
             <input className="field" placeholder={tr("Title (optional)")} value={title} onChange={(e) => setTitle(e.target.value)} />
-            <textarea className="field" style={{ marginTop: 8, height: 180, padding: 12, resize: 'none' }} placeholder={tr("Paste anything — Markdown and $maths$ work")} value={text} onChange={(e) => setText(e.target.value)} />
+            <textarea className="field" style={{ marginTop: 8, height: 180, padding: 12, resize: 'none' }} placeholder={tr("Paste anything, Markdown and $maths$ work")} value={text} onChange={(e) => setText(e.target.value)} />
             <button className="pill" style={{ width: '100%', marginTop: 10 }} disabled={!text.trim()}>{tr("Save to library")}</button>
           </form>
         )}

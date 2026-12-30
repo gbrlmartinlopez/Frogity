@@ -179,7 +179,7 @@ export function FormSheet({
       setExporting(false);
     } catch (e) {
       console.warn(e);
-      toast('Couldn’t write the PDF — ' + ((e as Error).message || 'unknown error'));
+      toast('Couldn’t write the PDF, ' + ((e as Error).message || 'unknown error'));
     } finally {
       setBusy(null);
     }
@@ -281,7 +281,7 @@ export function FormSheet({
 
       <Sheet open={details} onClose={() => setDetails(false)} title={tr("My details")}>
         <div className="sheet-body">
-          <p className="muted" style={{ marginTop: 0, fontSize: 13.5 }}>{tr("Kept only on this phone. Used to fill the obvious boxes (name, email, address…) — you can always change what it puts in.")}</p>
+          <p className="muted" style={{ marginTop: 0, fontSize: 13.5 }}>{tr("Kept only on this phone. Used to fill the obvious boxes (name, email, address…): you can always change what it puts in.")}</p>
           {(
             [
               ['name', 'Full name'],
@@ -323,7 +323,7 @@ export function FormSheet({
       <Sheet open={exporting} onClose={() => (busy ? undefined : setExporting(false))} title={tr("Export")}>
         <div className="sheet-body">
           <p className="muted" style={{ marginTop: 0, fontSize: 13.5 }}>
-            {done}{tr(" of ")}{model.fields.length}{tr(" fields filled")}{done < model.fields.length ? ' — you can still go back and finish.' : '.'}
+            {done}{tr(" of ")}{model.fields.length}{tr(" fields filled")}{done < model.fields.length ? ': you can still go back and finish.' : '.'}
           </p>
           {model.kind === 'acro' && (
             <div className="row" style={{ padding: '4px 0' }}>

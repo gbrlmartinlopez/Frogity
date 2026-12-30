@@ -2,7 +2,7 @@
 // Android can't make a repeating notification depend on what you've read, so the next one is planned again every
 // time the app opens or you read: if today's goal is already met, the next one is tomorrow's.
 import { isNative } from './native';
-import { dayKey, getState, streakInfo } from './store';
+import { dayKey, getState, minutesLeft, streakInfo } from './store';
 import { displayName } from './cheer';
 import { getLang } from './i18n';
 import { reminderBody } from './reminderWords';
@@ -28,7 +28,7 @@ function words(at: Date): { title: string; body: string } {
   const s = getState();
   const goal = s.settings.dailyGoal;
   const info = streakInfo(s.days);
-  const left = Math.max(1, Math.ceil((goal * 60_000 - (s.days[dayKey()] ?? 0)) / 60_000));
+  const left = Math.max(1, minutesLeft(s.days[dayKey()] ?? 0, goal));
   const tomorrow = at.toDateString() !== new Date().toDateString();
   // the book in progress: the last one opened in the past two weeks and not finished
   const doc = [...s.docs].filter((d) => !d.finished && d.progress > 0.01 && d.progress < 0.97 && Date.now() - d.openedAt < 14 * 864e5).sort((x, y) => y.openedAt - x.openedAt)[0];

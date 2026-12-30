@@ -11,9 +11,11 @@ android {
         applicationId "app.frogity.reader"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 84
-        versionName "8.0.20"
+        versionCode 85
+        versionName "8.0.21"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // (32-bit x86 phones do not exist any more)
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -29,6 +31,10 @@ android {
                 keyPassword keystoreProps['keyPassword']
             }
         }
+    }
+    packaging {
+        // the APK for installing by hand holds every phone's engine: packed small there, plain in the Play bundle (Play sends each phone its own)
+        jniLibs { useLegacyPackaging = System.getenv('FROGITY_SMALL_APK') == 'true' }
     }
     buildTypes {
         release {
@@ -52,6 +58,10 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "androidx.media:media:1.7.0"
+    // the natural voices, made by the phone itself (VoicePlugin). 1.23.2 is built for 16 KB memory pages, which Play asks for
+    implementation "com.microsoft.onnxruntime:onnxruntime-android:1.23.2"
+    // Google Play's own rating card
+    implementation "com.google.android.play:review:2.0.2"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
