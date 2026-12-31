@@ -1,19 +1,30 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frogity — Privacy Policy</title>
+<title>Frogity: Privacy Policy</title>
 <style>
 body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 18px 64px;color:#111;background:#fafaf9}
 h1{font-size:28px}h2{margin-top:32px;font-size:20px}table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}th{background:#f0efed}
 @media(prefers-color-scheme:dark){body{background:#0d0d0d;color:#eee}td,th{border-color:#333}th{background:#1a1a1a}a{color:#8fb0ff}}
 </style></head><body>
-<p><a href="./">← Frogity</a></p>
-<h1>Privacy Policy — Frogity</h1>
-<p><em>Last updated: 30 October 2026. Fill in the contact line at the bottom, publish <code>docs/privacy.html</code> (generated from this file with <code>npm run privacy</code>) at a public URL such as GitHub Pages, then put that URL in <code>src/lib/config.ts</code> (<code>PRIVACY_URL</code>) and in Play Console.</em></p>
-<p><strong>Summary:</strong> Frogity is a document reader. It has no accounts, no ads and no analytics. Your library stays on your phone. The app only uses the internet when you ask it to, as described below.</p>
+<h1>Privacy Policy: Frogity</h1>
+<p><em>Last updated: 30 December 2026.</em></p>
+<p><strong>Summary:</strong> Frogity is a reading app. It has no accounts, no ads, no analytics and no crash-reporting tools. Your library stays on your phone. The app only uses the internet for the features described below, and most of them only when you use them.</p>
 <h2>What stays on your device</h2>
-<p>Your documents&#39; copies, covers, reading position, bookmarks, highlights, notes, reading streaks (including freeze days), form details and signature you choose to save, and settings are stored locally on your phone. We (the developer) never receive them. Uninstalling the app deletes this data. Files you open &quot;in place&quot; via Android&#39;s file picker are not copied; the app only remembers where they are.</p>
-<h2>What leaves your device, and only when you use these features</h2>
+<p>Everything about you and your reading stays on your phone and is never sent to us:</p>
+<ul>
+<li>your documents, covers and offline libraries (ZIM archives)</li>
+<li>reading positions, bookmarks, highlights and notes</li>
+<li>saved words, characters and their colours</li>
+<li>reading streaks and freeze days</li>
+<li>your age, your daily goal and your settings</li>
+<li>form details and the signature you choose to save</li>
+<li>downloaded dictionaries and voices, and speech already prepared by them</li>
+<li>your AI key, if you add one (it is left out of backups)</li>
+</ul>
+<p>We (the developer) have no servers that receive this data. Uninstalling the app deletes it.</p>
+<p>Files you open &quot;in place&quot; through Android&#39;s file picker are not copied; the app only remembers where they are. Offline libraries (ZIM archives) are read on the phone, and nothing from them is sent anywhere.</p>
+<h2>What leaves your device, and when</h2>
 <table>
 <thead>
 <tr>
@@ -23,71 +34,86 @@ td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}th{ba
 </tr>
 </thead>
 <tbody><tr>
-<td>Look up a word</td>
-<td>The selected word or phrase, your IP address</td>
-<td>Wikipedia / Wiktionary (Wikimedia Foundation), dictionaryapi.dev</td>
+<td>Look up a word online (when no offline dictionary has it)</td>
+<td>The selected word or phrase, plus your IP address</td>
+<td>Wikipedia and Wiktionary (Wikimedia Foundation), dictionaryapi.dev</td>
+</tr>
+<tr>
+<td>Offline dictionaries and natural voices (only when you choose to download them)</td>
+<td>Nothing about you: the files are downloaded once</td>
+<td>GitHub (raw.githubusercontent.com), Hugging Face, and the jsDelivr, unpkg and cdnjs file servers</td>
 </tr>
 <tr>
 <td>Save a web link</td>
-<td>The address you typed or shared; your IP address; requests for the page&#39;s images</td>
+<td>The address you typed or shared, plus your IP address</td>
 <td>The website you named</td>
 </tr>
 <tr>
-<td>Ask this document (optional, off by default)</td>
-<td>Your question and a few short excerpts of the open document</td>
-<td>Pollinations (open AI service)</td>
+<td>Interesting tab, news, markets, world and sports (only when you open them)</td>
+<td>Nothing about you. The app downloads public headlines, figures and pictures. The news shown follows the country chosen in the app; your location is never read.</td>
+<td>GitHub Pages (a shared daily file), Wikipedia and Wikidata, the news outlets&#39; public feeds and Google News, Yahoo Finance (market figures), World Bank, TheSportsDB, Nager.Date and OpenHolidays (public holidays), Frankfurter (exchange rates), flagcdn (flags), and image servers such as Wikimedia Commons, The Met and NASA</td>
 </tr>
 <tr>
-<td>Find free books (only when you open it)</td>
-<td>Your search words; the file you pick is downloaded</td>
-<td>Project Gutenberg (gutendex.com), Internet Archive, arXiv, Google Books, Open Library</td>
+<td>Choose a cover</td>
+<td>The book&#39;s title and author, as a search</td>
+<td>Openverse, Open Library</td>
 </tr>
 <tr>
-<td>Studio voice (only when you download one)</td>
-<td>Nothing about you; the voice file and speech engine are downloaded once</td>
-<td>Hugging Face, jsDelivr / cdnjs (CDNs)</td>
+<td>Find free books</td>
+<td>Your search words; the file you pick is then downloaded</td>
+<td>Project Gutenberg, Internet Archive, arXiv, Europe PMC, OpenStax, Google Books, Open Library</td>
 </tr>
 <tr>
-<td>Send feedback (optional, after your first streak milestone)</td>
-<td>The rating and note you write, plus the app version and streak length, in an email you review before sending</td>
-<td>Our support mailbox, via your email app</td>
+<td>Froggy, the reading companion</td>
+<td>Nothing. Its answers, quizzes and cards are made on the phone from the text itself</td>
+<td>Nobody</td>
+</tr>
+<tr>
+<td>AI answers and character summaries (optional, off unless you add an AI key of your own in Settings)</td>
+<td>Your question, the document&#39;s title, the last few messages and a few short excerpts of the open document (for a character summary: the character&#39;s name and short quotes), with your key. Answers come from an AI language model and can be wrong. Do not enter sensitive information.</td>
+<td>The service your key belongs to: Google (Gemini API) or Groq. Their own terms apply</td>
+</tr>
+<tr>
+<td>Save the news to read offline (optional)</td>
+<td>Nothing about you. The day&#39;s articles and pictures are fetched as if you had opened them</td>
+<td>The news outlets shown on each story</td>
+</tr>
+<tr>
+<td>Send feedback or report an AI answer (optional)</td>
+<td>Only what you choose to email, from your own email app</td>
+<td>Our support mailbox</td>
 </tr>
 <tr>
 <td>Rate on Google Play (optional)</td>
-<td>Nothing from the app; the Play Store page opens</td>
+<td>Nothing from the app; Google Play&#39;s own rating card or the Play Store page opens</td>
 <td>Google Play</td>
 </tr>
-<tr>
-<td>Report an AI answer</td>
-<td>The question and answer text you choose to email</td>
-<td>Our support mailbox, via your email app</td>
-</tr>
-<tr>
-<td>Use Frogity on a computer (optional, off until you connect a computer)</td>
-<td>Your documents, covers, reading progress, highlights and bookmarks — <strong>end-to-end encrypted on your phone first</strong> (AES-256); only your own connected devices hold the key. A device name (e.g. &quot;Chrome on Windows&quot;) and when each device was last seen.</td>
-<td>Our sync server (Vercel) and file storage (Supabase), which only ever see encrypted bytes</td>
-</tr>
 </tbody></table>
-<p>Stopping sync on the phone (Settings → Use Frogity on a computer → Stop syncing) deletes everything kept on the sync server for your library; disconnecting a computer wipes that computer&#39;s copy.</p>
-<p>These services have their own privacy policies and may log requests (for example IP addresses). We do not control that. Do not use <em>Ask</em> with documents containing confidential or personal information.</p>
-<h2>Forms, signatures, sharing, widget, background playback</h2>
+<p>These services have their own privacy policies and may log requests, for example IP addresses. We do not control that. If you add an AI key, do not ask about documents that contain confidential or personal information.</p>
+<h2>Notifications, widgets and background work</h2>
 <ul>
-<li><strong>Form filling</strong> happens entirely on your phone. The details and signature you save stay on your phone and are used only to fill forms you open. Filled copies are saved to your library or shared only when you choose.</li>
-<li><strong>Book cards</strong> (an image of a book cover in an acrylic holder) are made on your phone and only leave it through the Android share sheet when you choose to share.</li>
-<li><strong>Home-screen widget</strong> shows your streak and today&#39;s progress. These numbers are kept in the app&#39;s private storage and are not sent anywhere.</li>
-<li><strong>Listening in the background</strong> uses a media notification (a foreground service) so read-aloud keeps playing with the screen off. It shows the title of what you&#39;re listening to on your own lock screen and does not send anything off your phone.</li>
 <li><strong>Reminders</strong> are notifications created on your phone; nothing is sent to a server.</li>
+<li><strong>Home-screen widgets</strong> show your streak and your current book. These come from the app&#39;s private storage and are not sent anywhere.</li>
+<li><strong>Listening in the background</strong> uses a media notification (a foreground service), so read-aloud keeps playing with the screen off. It shows what you are listening to on your own lock screen and sends nothing off your phone.</li>
+<li><strong>Background work</strong> (a foreground service) lets downloads you asked for, such as dictionaries and voices, and the conversion of a document into the Liquid view finish when the app is not on screen. A notification shows while this runs.</li>
 </ul>
 <h2>What we do not do</h2>
-<p>We do not run servers that store your data, show advertising, build advertising profiles, sell data, or use analytics or crash-reporting SDKs.</p>
+<p>We do not run servers that store your data. We do not show advertising, build advertising profiles, sell data, or use analytics or crash-reporting tools.</p>
 <h2>Permissions</h2>
-<p>Internet access (for the features above), vibration (haptic feedback), notifications (the optional evening reminder and the listening player&#39;s controls), foreground service for media playback (keeps read-aloud going with the screen off) and access to files <strong>you choose</strong> in Android&#39;s system picker.</p>
+<ul>
+<li><strong>Internet:</strong> for the features above.</li>
+<li><strong>Notifications:</strong> for the optional reminder, the listening player and background work.</li>
+<li><strong>Foreground services (media playback and data sync):</strong> for listening with the screen off, and for finishing downloads and conversions.</li>
+<li><strong>Vibration:</strong> for haptic feedback.</li>
+<li><strong>Your files:</strong> only the files and folders <strong>you choose</strong> in Android&#39;s system picker.</li>
+</ul>
+<p>The app does not use your location, contacts, microphone or accounts. Photos and scans are only the ones you choose or take yourself, and their text is recognised on the phone.</p>
 <h2>Children</h2>
-<p>The app is not directed to children under 13 and the AI feature is intended for users 13 and older.</p>
+<p>The app is not directed to children under 13. The optional AI feature is intended for users aged 13 and older.</p>
 <h2>Your rights</h2>
-<p>Because we hold no personal data about you, there is nothing for us to export or delete. For requests concerning the third-party services above, contact them directly. If you have questions: <a href="mailto:gbrlmartinlopez40@gmail.com">gbrlmartinlopez40@gmail.com</a>.</p>
+<p>We hold no personal data about you, so there is nothing for us to export or delete. Uninstalling the app removes everything stored on your phone. For requests about the third-party services above, contact them directly.</p>
 <h2>Changes</h2>
 <p>If this policy changes, the new version will be posted at this address with a new date.</p>
-<p><strong>Contact / data controller:</strong> Gabriel Martin Lopez (Frogity developer) · <a href="mailto:gbrlmartinlopez40@gmail.com">gbrlmartinlopez40@gmail.com</a></p>
+<p><strong>Contact:</strong> Frogity · <a href="mailto:aeroxlabs@gmail.com">aeroxlabs@gmail.com</a></p>
 
 </body></html>
