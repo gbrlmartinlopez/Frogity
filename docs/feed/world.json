@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2027-01-01T13:01:31.469Z",
+ "built": "2027-01-01T22:24:56.268Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -1579,7 +1579,7 @@
    "k": "election",
    "t": "Spanish general election",
    "w": "Spain",
-   "a": "2026-11-29",
+   "a": "2027-05-23",
    "cc": [
     "es"
    ],
@@ -2444,21 +2444,6 @@
   },
   {
    "k": "election",
-   "t": "New South Wales state election",
-   "w": "Australia",
-   "a": "2027-01-30",
-   "cc": [
-    "au"
-   ],
-   "icon": {
-    "cc": "au"
-   },
-   "level": "regional",
-   "wiki": "2027 New South Wales state election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "German presidential election",
    "w": "Germany",
    "a": "2027-01-30",
@@ -2470,6 +2455,21 @@
    },
    "level": "national",
    "wiki": "2027 German presidential election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "New South Wales state election",
+   "w": "Australia",
+   "a": "2027-01-30",
+   "cc": [
+    "au"
+   ],
+   "icon": {
+    "cc": "au"
+   },
+   "level": "regional",
+   "wiki": "2027 New South Wales state election",
    "auto": true
   },
   {
@@ -2650,36 +2650,6 @@
    },
    "level": "regional",
    "wiki": "Valencian regional election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Madrilenian regional election",
-   "w": "Spain",
-   "a": "2027-05-23",
-   "cc": [
-    "es"
-   ],
-   "icon": {
-    "cc": "es"
-   },
-   "level": "regional",
-   "wiki": "Madrilenian regional election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Cantabrian regional election",
-   "w": "Spain",
-   "a": "2027-05-23",
-   "cc": [
-    "es"
-   ],
-   "icon": {
-    "cc": "es"
-   },
-   "level": "regional",
-   "wiki": "Cantabrian regional election",
    "auto": true
   },
   {
@@ -3334,6 +3304,22 @@
   },
   {
    "k": "election",
+   "t": "Brandenburg state election",
+   "w": "Germany",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "de"
+   ],
+   "icon": {
+    "cc": "de"
+   },
+   "level": "regional",
+   "wiki": "2029 Brandenburg state election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Austrian legislative election",
    "w": "Austria",
    "a": "2029-01-01",
@@ -3382,6 +3368,22 @@
   },
   {
    "k": "election",
+   "t": "Indian general election",
+   "w": "India",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "in"
+   ],
+   "icon": {
+    "cc": "in"
+   },
+   "level": "national",
+   "wiki": "Indian general election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Thuringian state election",
    "w": "Germany",
    "a": "2029-01-01",
@@ -3414,22 +3416,6 @@
   },
   {
    "k": "election",
-   "t": "Brandenburg state election",
-   "w": "Germany",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "de"
-   ],
-   "icon": {
-    "cc": "de"
-   },
-   "level": "regional",
-   "wiki": "2029 Brandenburg state election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Turkmenistan presidential election",
    "w": "Turkmenistan",
    "a": "2029-01-01",
@@ -3458,22 +3444,6 @@
    },
    "level": "national",
    "wiki": "2029 Equatorial Guinean presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Indian general election",
-   "w": "India",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "in"
-   ],
-   "icon": {
-    "cc": "in"
-   },
-   "level": "national",
-   "wiki": "Indian general election",
    "auto": true
   },
   {
