@@ -1,6 +1,6 @@
 {
  "v": 4,
- "built": "2027-01-01T22:24:56.268Z",
+ "built": "2027-01-02T06:48:44.323Z",
  "note": "Curated by Frogity; elections from Wikidata, refreshed through the day. Dates can move: check the organisers for the latest.",
  "events": [
   {
@@ -2172,22 +2172,6 @@
   },
   {
    "k": "election",
-   "t": "Guatemalan legislative election",
-   "w": "Guatemala",
-   "a": "2027-01-01",
-   "when": "2027",
-   "cc": [
-    "gt"
-   ],
-   "icon": {
-    "cc": "gt"
-   },
-   "level": "national",
-   "wiki": "2027 Guatemalan legislative election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Gambian parliamentary election",
    "w": "The Gambia",
    "a": "2027-01-01",
@@ -2200,6 +2184,22 @@
    },
    "level": "national",
    "wiki": "2027 Gambian parliamentary election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Guatemalan legislative election",
+   "w": "Guatemala",
+   "a": "2027-01-01",
+   "when": "2027",
+   "cc": [
+    "gt"
+   ],
+   "icon": {
+    "cc": "gt"
+   },
+   "level": "national",
+   "wiki": "2027 Guatemalan legislative election",
    "auto": true
   },
   {
@@ -3070,22 +3070,6 @@
   },
   {
    "k": "election",
-   "t": "Taiwanese presidential election",
-   "w": "Taiwan",
-   "a": "2028-01-01",
-   "when": "2028",
-   "cc": [
-    "tw"
-   ],
-   "icon": {
-    "cc": "tw"
-   },
-   "level": "national",
-   "wiki": "2028 Taiwanese presidential election",
-   "auto": true
-  },
-  {
-   "k": "election",
    "t": "Lower Austrian state election",
    "w": "Austria",
    "a": "2028-01-01",
@@ -3098,6 +3082,22 @@
    },
    "level": "regional",
    "wiki": "2028 Lower Austrian state election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Taiwanese presidential election",
+   "w": "Taiwan",
+   "a": "2028-01-01",
+   "when": "2028",
+   "cc": [
+    "tw"
+   ],
+   "icon": {
+    "cc": "tw"
+   },
+   "level": "national",
+   "wiki": "2028 Taiwanese presidential election",
    "auto": true
   },
   {
@@ -3304,6 +3304,38 @@
   },
   {
    "k": "election",
+   "t": "Thuringian state election",
+   "w": "Germany",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "de"
+   ],
+   "icon": {
+    "cc": "de"
+   },
+   "level": "regional",
+   "wiki": "2029 Thuringian state election",
+   "auto": true
+  },
+  {
+   "k": "election",
+   "t": "Saxony state election",
+   "w": "Germany",
+   "a": "2029-01-01",
+   "when": "2029",
+   "cc": [
+    "de"
+   ],
+   "icon": {
+    "cc": "de"
+   },
+   "level": "regional",
+   "wiki": "2029 Saxony state election",
+   "auto": true
+  },
+  {
+   "k": "election",
    "t": "Brandenburg state election",
    "w": "Germany",
    "a": "2029-01-01",
@@ -3380,38 +3412,6 @@
    },
    "level": "national",
    "wiki": "Indian general election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Thuringian state election",
-   "w": "Germany",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "de"
-   ],
-   "icon": {
-    "cc": "de"
-   },
-   "level": "regional",
-   "wiki": "2029 Thuringian state election",
-   "auto": true
-  },
-  {
-   "k": "election",
-   "t": "Saxony state election",
-   "w": "Germany",
-   "a": "2029-01-01",
-   "when": "2029",
-   "cc": [
-    "de"
-   ],
-   "icon": {
-    "cc": "de"
-   },
-   "level": "regional",
-   "wiki": "2029 Saxony state election",
    "auto": true
   },
   {
